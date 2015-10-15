@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using Microsoft.Build.Framework;
 using System.IO;
+using System.Net;
+using System.Net.Http;
 
 namespace SG.MSBuild.Tasks
 {
@@ -26,12 +28,12 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string Platform { get; set; }
 
-        public string Configuration { get; set; }
+        public string Config { get; set; }
 
         public override bool Execute()
         {
-            if (string.IsNullOrEmpty(Configuration))
-                Configuration = "debug";
+            if (string.IsNullOrEmpty(Config))
+                Config = "debug";
 
             if (!ValidatePlatform())
             {
@@ -54,8 +56,31 @@ namespace SG.MSBuild.Tasks
             }
 
             Log.LogMessage(MessageImportance.High, "[Deploy] Uploading {0} to {1}", appFile, Url);
+            return UploadFile(appFile);
+        }
 
-            return true;
+        private bool UploadFile(FileInfo appFile)
+        {
+            bool result;
+            using (var client = new HttpClient())
+            using (var formData = new MultipartFormDataContent())
+            using (var stream = File.OpenRead(appFile.FullName))
+            {
+                ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
+
+                HttpContent configContent = new StringContent(Config.ToLower());
+                formData.Add(configContent, "config");
+
+                HttpContent fileContent = new StreamContent(stream);
+                formData.Add(fileContent, "app_name", appFile.Name);
+
+                var response = client.PostAsync(Url, formData).Result;
+                Log.LogMessage(response.Content.ReadAsStringAsync().Result);
+                
+                result = response.IsSuccessStatusCode;
+            }
+
+            return result;
         }
 
         private bool ValidatePlatform()

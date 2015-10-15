@@ -6,6 +6,7 @@
 //-----------------------------------------------------------------
 using System.IO;
 using Microsoft.Build.Framework;
+using System;
 
 namespace SG.MSBuild.Tasks
 {
@@ -31,9 +32,29 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string SourceDir { get; set; }
 
+        public bool IncludeDate { get; set; }
+
+        private string Today
+        {
+            get
+            {
+                return DateTime.Now.ToString("yyyy-MM-dd");
+            }
+        }
+
         public override bool Execute()
         {
-            string label = string.Format("v{0}_{1}_r{2}", Major, Minor, Revision);            
+            string todayString = IncludeDate ? (Today + "_") : "";
+            string label;
+            if (Revision == LocalBuild)
+            {
+                label = todayString + Revision;
+            }
+            else
+            {
+                label = string.Format("{0}v{1}_{2}_r{3}", todayString, Major, Minor, Revision);
+            }
+
             AddVersionInformationToOutputs(label);
             return true;
         }
@@ -65,5 +86,7 @@ namespace SG.MSBuild.Tasks
                 }
             }
         }
+
+        private const string LocalBuild = "localbuild";
     }
 }
