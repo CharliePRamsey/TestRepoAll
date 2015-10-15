@@ -40,10 +40,12 @@ namespace SG.MSBuild.Tasks
 
         public override bool Execute()
         {
-            if (!UnityProject.IsProject(UnityProjectPath))
+            if(!UnityProject.IsProject(UnityProjectPath))
+            {
+                Log.LogError("[UnityBuild] '{0}' path is not a Unity project", UnityProjectPath);
                 return false;
+            }
 
-            Log.LogMessage("Building Process");
             using (var unityProcess = new Process())
             {
                 unityProcess.StartInfo = new ProcessStartInfo
@@ -54,13 +56,17 @@ namespace SG.MSBuild.Tasks
 
                 try
                 {
-                    Log.LogMessage("Starting Process");
+                    Log.LogMessage("[UnityBuild] Build the Unity player...");
                     unityProcess.Start();
                     unityProcess.WaitForExit();
+
                     return (unityProcess.ExitCode == 0);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    Log.LogError("Exception while building, check the logs");
+                    Log.LogError(ex.Message);
+                    Log.LogError(ex.StackTrace);
                     return false;
                 }
             }
@@ -73,7 +79,7 @@ namespace SG.MSBuild.Tasks
             string outputArg = !string.IsNullOrEmpty(OutputDirectory)
                 ? "-outputDir " + OutputDirectory : "";
             return string.Format(
-                @"-projectPath  ""{0}"" -executeMethod {1} -quit -batchmode -nographics -platform {2} {3} {4} {5}",
+                @"-projectPath  ""{0}"" -executeMethod {1} -quit -log -batchmode -nographics -platform {2} {3} {4} {5}",
                 projectInfo.FullName,
                 Method,
                 Platform,

@@ -13,6 +13,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Xml;
+using System.Runtime.InteropServices;
 
 namespace SG.MSBuild.Unity
 {
@@ -49,22 +50,48 @@ namespace SG.MSBuild.Unity
         public static string[] FindExecutables(Action<string> log)
         {
             var installDirs = new List<string>();
-            string[] programDirs = SystemDirectory.GetProgramDirectories();
-            for (int i = 0; i < programDirs.Length; i++)
+            foreach(var programDir in SystemDirectory.GetProgramDirectories())
             {
-                log(programDirs[i]);
-                var dirs = new List<string>(Directory.GetDirectories(programDirs[i]))
-                                .Where(d => d.Contains("\\Unity"));
-
-                foreach(var dir in dirs)
+                log(programDir);
+                if(Environment.OSVersion.Platform == PlatformID.MacOSX ||
+                   Environment.OSVersion.Platform == PlatformID.Unix)
                 {
-                    log(dir);
-                    var matching = Directory.EnumerateFiles(dir, UnityPath, SearchOption.AllDirectories);
-                    installDirs.AddRange(matching);
+                    SearchOSX(programDir, installDirs);
+                }
+                else
+                {
+                    SearchWindows(programDir, installDirs);
                 }
             }
 
             return installDirs.ToArray();
+        }
+
+        private static void SearchWindows(string searchDir, List<string> installDirs)
+        {
+            var dirs = Directory.GetDirectories(searchDir).ToList()
+                                .Where(d => d.Contains("\\Unity"));
+            
+            foreach(var dir in dirs)
+            {
+                var matching = Directory.EnumerateFiles(dir, UnityPath, SearchOption.AllDirectories);
+                installDirs.AddRange(matching);
+            }
+        }
+
+        private static void SearchOSX(string searchDir, List<string> installDirs)
+        {
+            foreach(string dir in Directory.GetDirectories(searchDir))
+            {
+                string searchPath = Path.Combine(dir, UnityPath);
+
+                // Determine if the directory is an Unity installation.
+                if (!File.Exists(searchPath))
+                    continue;
+
+                // Add the Unity installation to the list.
+                installDirs.Add(searchPath);
+            }
         }
 
 
@@ -122,47 +149,43 @@ namespace SG.MSBuild.Unity
             int idx = filename.LastIndexOf('/');
             string plistfile = filename.Substring(0, idx) + "/../Info.plist";
 
-            XmlTextReader reader = new XmlTextReader(plistfile);
+            using(var reader = new XmlTextReader(plistfile))
             while (reader.ReadToFollowing("dict"))
+            while (reader.ReadToFollowing("key"))
             {
-                while (reader.ReadToFollowing("key"))
+                string content = reader.ReadElementContentAsString();
+                if (content == "CFBundleVersion")
                 {
-                    string content = reader.ReadElementContentAsString();
-                    if (content == "CFBundleVersion")
+                    string version = reader.ReadElementString();
+
+                    // Parse the version string
+                    
+                    string strMajor = version.Substring(0, version.IndexOf("."));
+                    string strRest = version.Substring(version.IndexOf(".") + 1);
+
+                    string strMinor = strRest.Substring(0, strRest.IndexOf("."));
+                    string strBuild = strRest.Substring(strRest.IndexOf(".") + 1);
+
+                    // Build may contain letters, we only want numeric values up to the letter if any
+                    string strBuildNum = "";
+
+                    int i;
+                    for (i = 0; i < strBuild.Length; i++)
                     {
-                        string version = reader.ReadElementString();
+                        if (!(strBuild[i] >= '0' && strBuild[i] <= '9'))
+                            break;
 
-                        // Parse the version string
-                        
-                        string strMajor = version.Substring(0, version.IndexOf("."));
-                        string strRest = version.Substring(version.IndexOf(".") + 1);
-
-                        string strMinor = strRest.Substring(0, strRest.IndexOf("."));
-                        string strBuild = strRest.Substring(strRest.IndexOf(".") + 1);
-
-                        // Build may contain letters, we only want numeric values up to the letter if any
-                        string strBuildNum = "";
-
-                        int i;
-                        for (i = 0; i < strBuild.Length; i++)
-                        {
-                            if (!(strBuild[i] >= '0' && strBuild[i] <= '9'))
-                                break;
-
-                            strBuildNum += strBuild[i];
-                        }
-
-                        major = Convert.ToInt32(strMajor);
-                        minor = Convert.ToInt32(strMinor);
-                        build = Convert.ToInt32(strBuildNum);
-
-                        reader.Close();
-                        return true;
+                        strBuildNum += strBuild[i];
                     }
+
+                    major = Convert.ToInt32(strMajor);
+                    minor = Convert.ToInt32(strMinor);
+                    build = Convert.ToInt32(strBuildNum);
+
+                    reader.Close();
+                    return true;
                 }
             }
-
-            reader.Close();
             major = 0;
             minor = 0;
             build = 0;

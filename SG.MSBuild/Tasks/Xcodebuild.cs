@@ -31,9 +31,6 @@ namespace SG.MSBuild.Tasks
             }
 
             Log.LogMessage("[Xcodebuild] Build Xcode project...");
-            Log.LogMessage("Profile: " + Profile);
-            Log.LogMessage("Identity: " + CodeSignIdentity);
-            Log.LogMessage("Project Folder: " + Path.GetFullPath(XcodeFolder));
             var proc = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -61,7 +58,7 @@ namespace SG.MSBuild.Tasks
             proc.ErrorDataReceived += (sender, args) =>
             {
                 if(!string.IsNullOrEmpty(args.Data))
-                    Log.LogError(args.Data);
+                        Log.LogWarning(args.Data);
             };
 
             proc.Start();

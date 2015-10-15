@@ -45,7 +45,7 @@ namespace SG.MSBuild.Tasks
                     WorkingDirectory = Path.GetFullPath(XcodeFolder),
                     FileName = "xcrun",
                     Arguments = string.Format(
-                        "-sdk iphoneos PackageApplication -v \"build/{0}\" -out \"{1}/{2}\"",
+                        "-sdk iphoneos PackageApplication -v \"build/Release-iphoneos/{0}\" -out \"{1}/{2}\"",
                         AppName + ".app", 
                         Path.GetFullPath(OutputDir),
                         IpaName + ".ipa"

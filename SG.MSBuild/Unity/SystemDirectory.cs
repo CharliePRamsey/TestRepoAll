@@ -6,6 +6,8 @@
 //-----------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices.ComTypes;
 
 namespace SG.MSBuild.Unity
 {
@@ -31,25 +33,23 @@ namespace SG.MSBuild.Unity
             return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         }
 
-        public static string[] GetProgramDirectories()
+        public static IEnumerable<string> GetProgramDirectories()
         {
-            string[] dirs;
+            var result = new List<string>();
             if (Environment.OSVersion.Platform == PlatformID.MacOSX ||
                 Environment.OSVersion.Platform == PlatformID.Unix)
             {
-                dirs = new[] {
-                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)
-                };
+                result.Add(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
             }
             else
             {
-                dirs = new [] {
+                result.AddRange(new [] {
                     "C:\\Program Files",
                     "C:\\Program Files (x86)"
-                };
+                });
             }
 
-            return dirs;
+            return result;
         }
     }
 }
