@@ -104,21 +104,16 @@ namespace SG.MSBuild.Tasks
         {
             Log.LogMessage("Find Unity: " + RequiredVersion);
             string path;
-            if (UnityAppLocator.TryFindVersion(RequiredVersion, LogGeneral, out path))
+            if (UnityAppLocator.TryFindVersion(RequiredVersion, out path))
             {
                 Log.LogMessage("Unity Path: " + path);
                 return path;
             }
 
             if (!FindVersionStrict)
-                return UnityAppLocator.FindNewestVersion(LogGeneral);
+                return UnityAppLocator.FindNewestVersion();
 
             throw new UnityVersionNotInstalled(RequiredVersion);
-        }
-
-        private void LogGeneral(string msg)
-        {
-            Log.LogMessage(msg, MessageImportance.High);
         }
     }
 }

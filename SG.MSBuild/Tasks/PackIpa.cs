@@ -4,7 +4,7 @@
 //  Author: Eric S. Policaro
 //  Date:   10/31/2013
 //-----------------------------------------------------------------
-using System;
+
 using System.Diagnostics;
 using System.IO;
 using Microsoft.Build.Framework;
@@ -27,7 +27,7 @@ namespace SG.MSBuild.Tasks
 
         public override bool Execute()
         {
-            if (!IsOsxEnvironment())
+            if (!Platform.IsApple())
             {
                 Log.LogWarning("[Pack Ipa] Command only available on OSX.");
                 return true;
@@ -69,12 +69,6 @@ namespace SG.MSBuild.Tasks
             proc.WaitForExit();
             Log.LogMessage("[Pack Ipa] Process complete {0}", proc.ExitCode);
             return proc.ExitCode == 0;
-        }
-
-        private bool IsOsxEnvironment()
-        {
-            return Environment.OSVersion.Platform == PlatformID.MacOSX ||
-                   Environment.OSVersion.Platform == PlatformID.Unix;
-        }           
+        } 
     }
 }

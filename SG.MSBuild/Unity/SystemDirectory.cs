@@ -7,7 +7,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices.ComTypes;
 
 namespace SG.MSBuild.Unity
 {
@@ -36,8 +35,7 @@ namespace SG.MSBuild.Unity
         public static IEnumerable<string> GetProgramDirectories()
         {
             var result = new List<string>();
-            if (Environment.OSVersion.Platform == PlatformID.MacOSX ||
-                Environment.OSVersion.Platform == PlatformID.Unix)
+            if (Platform.IsApple())
             {
                 result.Add(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
             }

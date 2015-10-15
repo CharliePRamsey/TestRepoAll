@@ -9,6 +9,14 @@ using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
 {
+    /// <summary>
+    /// Label a mobile application (apk or ipa) with versioning information.
+    /// 
+    /// An app with the name 'Example.ipa' would be renamed to
+    /// 'Example_v(Major)_(Minor)_r(Revision).ipa'.
+    /// 
+    /// This labeling will be applied to all apps in <see cref="SourceDir"/>.
+    /// </summary>
     public class LabelBuild : Microsoft.Build.Utilities.Task
     {
         [Required]
@@ -35,8 +43,9 @@ namespace SG.MSBuild.Tasks
             var dir = new DirectoryInfo(SourceDir);
             foreach (FileInfo f in dir.GetFiles())
             {
-                if ((f.Extension.Equals(".apk") || f.Extension.Equals(".ipa")) 
-                     && !f.Name.Contains("_v"))
+                if (IsMobileExtension(f.Extension) && 
+                    !f.Name.Contains("_v") &&
+                    f.DirectoryName != null)
                 {
                     string newName = string.Format("{0}_{1}{2}",
                         f.Name.Replace(f.Extension, string.Empty),
@@ -55,6 +64,11 @@ namespace SG.MSBuild.Tasks
                     }
                 }
             }
+        }
+
+        private bool IsMobileExtension(string ext)
+        {
+            return (ext == ".apk" || ext == ".ipa");
         }
     }
 }

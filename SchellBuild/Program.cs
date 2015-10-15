@@ -11,7 +11,7 @@ namespace SchellBuild
         static void Main(string[] args)
         {
             string path;
-            UnityAppLocator.TryFindVersion("5.2.0", Console.WriteLine, out path);
+            UnityAppLocator.TryFindVersion("5.2.0", out path);
         }
     }
 }

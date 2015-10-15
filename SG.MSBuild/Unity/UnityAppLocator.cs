@@ -13,7 +13,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Xml;
-using System.Runtime.InteropServices;
 
 namespace SG.MSBuild.Unity
 {
@@ -47,16 +46,14 @@ namespace SG.MSBuild.Unity
         /// <remarks>
         /// Does not currently support OSX
         /// </remarks>
-        public static string[] FindExecutables(Action<string> log)
+        public static string[] FindExecutables()
         {
             var installDirs = new List<string>();
             foreach(var programDir in SystemDirectory.GetProgramDirectories())
             {
-                log(programDir);
-                if(Environment.OSVersion.Platform == PlatformID.MacOSX ||
-                   Environment.OSVersion.Platform == PlatformID.Unix)
+                if(Platform.IsApple())
                 {
-                    SearchOSX(programDir, installDirs);
+                    SearchOsx(programDir, installDirs);
                 }
                 else
                 {
@@ -79,7 +76,7 @@ namespace SG.MSBuild.Unity
             }
         }
 
-        private static void SearchOSX(string searchDir, List<string> installDirs)
+        private static void SearchOsx(string searchDir, List<string> installDirs)
         {
             foreach(string dir in Directory.GetDirectories(searchDir))
             {
@@ -108,7 +105,7 @@ namespace SG.MSBuild.Unity
         /// The path to the Unity executable.
         /// </returns>
         /// <exception cref="InvalidVersionFormat">Thrown if the version string is not formatted correctly.</exception>
-        public static bool TryFindVersion(string version, Action<string> log, out string path)
+        public static bool TryFindVersion(string version, out string path)
         {
             path = "";
             try
@@ -121,10 +118,9 @@ namespace SG.MSBuild.Unity
                 string findPath;
                 if(TryFindVersion(Convert.ToInt32(values[0]),
                                   Convert.ToInt32(values[1]),
-                                  Convert.ToInt32(values[2]), log, out findPath))
+                                  Convert.ToInt32(values[2]), out findPath))
                 {
                     path = findPath;
-                    log(string.Format("Path: {0}", path));
                     return true;
                 }
                 
@@ -201,18 +197,16 @@ namespace SG.MSBuild.Unity
         /// <param name="path">Path to the unity executable if found (empty if not found).</param>
         /// <returns>The path to the Unity executable.</returns>
         /// <exception cref="UnityVersionNotInstalled">Thrown if the specified Unity version is not installed.</exception>
-        public static bool TryFindVersion(int major, int minor, int build, Action<string> log, out string path)
+        public static bool TryFindVersion(int major, int minor, int build, out string path)
         {
-            string[] exes = FindExecutables(log);
+            string[] exes = FindExecutables();
             path = "";
             for (int i = 0; i < exes.Length; i++)
             {
-                log(string.Format("Exe: {0}", exes[i]));
                 FileVersionInfo fileInfo = FileVersionInfo.GetVersionInfo(exes[i]);
 
                 // Temporarily overriding version check on OSX
-                if (Environment.OSVersion.Platform == PlatformID.MacOSX ||
-                    Environment.OSVersion.Platform == PlatformID.Unix)
+                if (Platform.IsApple())
                 {
                     int majorVer, minorVer, buildVer;
                     GetVersionOsx(exes[i], out majorVer, out minorVer, out buildVer);
@@ -232,13 +226,11 @@ namespace SG.MSBuild.Unity
                         fileInfo.FileBuildPart == build)
                     {
                         path = exes[i];
-                        log(string.Format("Found: {0}", exes[i]));
                         return true;
                     }
                 }
             }
 
-            log(string.Format("Nothing Found"));
             return false;
         }
 
@@ -248,9 +240,9 @@ namespace SG.MSBuild.Unity
         /// </summary>
         /// <returns>The path to the Unity executable.</returns>
         /// <exception cref="UnityNotInstalled">Thrown if there does not appear to be any Unity versions installed.</exception> 
-        public static string FindNewestVersion(Action<string> log)
+        public static string FindNewestVersion()
         {
-            string[] paths = FindExecutables(log);
+            string[] paths = FindExecutables();
 
             if (paths == null || paths.Length == 0)
                 throw new UnityNotInstalled();

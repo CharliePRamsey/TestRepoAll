@@ -78,17 +78,21 @@ namespace SG.MSBuild.Unity
                 // has more then a certain number of typical Unity files.
                 for (int i = 0; i < files.Length; i++)
                 {
-                    string fileName = Path.GetFileName(files[i]).ToLower();
+                    string fileName = Path.GetFileName(files[i]);
+                    if (fileName != null)
+                    {
+                        fileName = fileName.ToLower();
 
-                    // Search for the file in the list.
-                    if (SearchList.BinarySearch(fileName) >= 0)
-                        score++;
+                        // Search for the file in the list.
+                        if (SearchList.BinarySearch(fileName) >= 0)
+                            score++;
 
-                    // Each time we identify a potential Unity3D project file, we 
-                    // increase the score. Once we hit a certain threshold (MinScore)
-                    // we declare the directory as being a Unity3D project.
-                    if (score >= MinScore)
-                        return true;
+                        // Each time we identify a potential Unity3D project file, we 
+                        // increase the score. Once we hit a certain threshold (MinScore)
+                        // we declare the directory as being a Unity3D project.
+                        if (score >= MinScore)
+                            return true;    
+                    }
                 }
             }
 
@@ -101,14 +105,18 @@ namespace SG.MSBuild.Unity
                 // Lets try to identify a few common files in the ProjectSettings folder.
                 for (int i = 0; i < files.Length; i++)
                 {
-                    string fileName = Path.GetFileName(files[i]).ToLower();
+                    string fileName = Path.GetFileName(files[i]);
+                    if (fileName != null)
+                    {
+                        fileName = fileName.ToLower();
 
-                    // Search for the file in the list.
-                    if (SearchList.BinarySearch(fileName) >= 0)
-                        score++;
+                        // Search for the file in the list.
+                        if (SearchList.BinarySearch(fileName) >= 0)
+                            score++;
 
-                    if (score >= MinScore)
-                        return true;
+                        if (score >= MinScore)
+                            return true;
+                    }
                 }
             }
 
