@@ -44,6 +44,7 @@
   <ItemGroup>
     <Compile Include="Platform.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Tasks\DeployUpload.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
     <Compile Include="Tasks\Xcodebuild.cs" />
@@ -53,15 +54,13 @@
     <Compile Include="Unity\UnityProject.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="SchellGames.MSBuild.tasks">
+    <None Include="SG.MSBuild.tasks">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  
   <!-- Copy the dll to a test location so we can try the targets ourselves -->
   <Target Name="AfterBuild">
     <Copy SourceFiles="$(OutputPath)\$(AssemblyName).dll" DestinationFolder="$(TestLocation)" />
   </Target>
-  
 </Project>

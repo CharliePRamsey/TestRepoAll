@@ -65,10 +65,5 @@ namespace SG.MSBuild.Tasks
                 }
             }
         }
-
-        private bool IsMobileExtension(string ext)
-        {
-            return (ext == ".apk" || ext == ".ipa");
-        }
     }
 }

@@ -17,5 +17,10 @@ namespace SG.MSBuild
             return Environment.OSVersion.Platform == PlatformID.MacOSX ||
                    Environment.OSVersion.Platform == PlatformID.Unix;
         }
+
+        public static bool IsMobileExtension(string ext)
+        {
+            return (ext == ".apk" || ext == ".ipa");
+        }
     }
 }
