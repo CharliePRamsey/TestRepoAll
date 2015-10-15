@@ -21,7 +21,10 @@ namespace SG.MSBuild.Tasks
         public string Url { get; set; }
 
         [Required]
-        public string PathToFile { get; set; }
+        public string SourceDirectory { get; set; }
+
+        [Required]
+        public string Platform { get; set; }
 
         public string Configuration { get; set; }
 
@@ -30,28 +33,57 @@ namespace SG.MSBuild.Tasks
             if (string.IsNullOrEmpty(Configuration))
                 Configuration = "debug";
 
-            var file = new FileInfo(PathToFile);
-            if (!file.Exists)
+            if (!ValidatePlatform())
             {
-                Log.LogError("[Deploy] No app located here: {0}", PathToFile);
+                Log.LogError("[Deploy] Platform not valid ({0}), must be iOS or Android", Platform);
                 return false;
             }
 
-            if (!ValidateFile(file))
+            var dir = new DirectoryInfo(SourceDirectory);
+            if (!dir.Exists)
             {
-                Log.LogError("[Deploy] File is not valid (must be ipa or apk): {0}", PathToFile);
+                Log.LogError("[Deploy] {0}, does not exist", dir);
                 return false;
             }
 
+            FileInfo appFile = GetApppFile(dir);
+            if (appFile == null)
+            {
+                Log.LogError("[Deploy] No {0} app found in the given folder '{1}'", Platform, SourceDirectory);
+                return false;
+            }
 
-            Log.LogMessage(MessageImportance.High, "[Deploy] Uploading {0} to {1}", PathToFile);
+            Log.LogMessage(MessageImportance.High, "[Deploy] Uploading {0} to {1}", appFile, Url);
 
             return true;
         }
 
-        private bool ValidateFile(FileInfo file)
+        private bool ValidatePlatform()
         {
-            return Platform.IsMobileExtension(file.Extension);
+            return Enum.TryParse(Platform, true, out _mobilePlatform);
         }
+
+        private FileInfo GetApppFile(DirectoryInfo dir)
+        {
+            if (MobilePlatform.iOS == _mobilePlatform)
+            {
+                return GetFirstFile(dir, "*.ipa");
+            }
+            
+            if (MobilePlatform.Android == _mobilePlatform)
+            {
+                return GetFirstFile(dir, "*.apk");
+            }
+
+            throw new Exception("Platform is not valid, make sure everything parsed correctly.");
+        }
+
+        private FileInfo GetFirstFile(DirectoryInfo dir, string pattern)
+        {
+            return dir.EnumerateFiles(pattern, SearchOption.TopDirectoryOnly)
+                      .FirstOrDefault(); 
+        }
+
+        private MobilePlatform _mobilePlatform;
     }
 }

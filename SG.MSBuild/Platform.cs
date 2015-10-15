@@ -23,4 +23,5 @@ namespace SG.MSBuild
             return (ext == ".apk" || ext == ".ipa");
         }
     }
+    
 }

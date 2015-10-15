@@ -43,7 +43,7 @@ namespace SG.MSBuild.Tasks
             var dir = new DirectoryInfo(SourceDir);
             foreach (FileInfo f in dir.GetFiles())
             {
-                if (IsMobileExtension(f.Extension) && 
+                if (Platform.IsMobileExtension(f.Extension) && 
                     !f.Name.Contains("_v") &&
                     f.DirectoryName != null)
                 {
