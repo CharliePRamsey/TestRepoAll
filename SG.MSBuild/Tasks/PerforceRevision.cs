@@ -5,12 +5,10 @@
 //
 //  Created: October 16 2015
 // ------------------------------------------------------------------------------
-//
-using System;
-using Microsoft.Build.Framework;
-using System.Diagnostics;
 
-namespace SG.MSBuild
+using Microsoft.Build.Framework;
+
+namespace SG.MSBuild.Tasks
 {
     public class PerforceRevision : Microsoft.Build.Utilities.Task
     {

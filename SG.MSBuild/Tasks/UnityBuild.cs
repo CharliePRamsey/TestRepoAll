@@ -14,7 +14,7 @@ using SG.MSBuild.Unity;
 namespace SG.MSBuild.Tasks
 {
     /// <summary>
-    ///  Custom MSBuild task for building a Unity player.
+    /// Custom MSBuild task for building a Unity player.
     /// </summary>
     public class UnityBuild : Microsoft.Build.Utilities.Task
     {

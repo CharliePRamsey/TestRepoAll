@@ -7,13 +7,12 @@
 // ------------------------------------------------------------------------------
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using Microsoft.Build.Framework;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+
+using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
 {
@@ -28,12 +27,26 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string Platform { get; set; }
 
+        [Required]
         public string Config { get; set; }
+
+        public string FileParameter { get; set; }
+
+        public string ConfigParameter { get; set; }
+
+        public DeployUpload()
+        {
+            FileParameter = "app_name";
+            ConfigParameter = "config";
+        }
 
         public override bool Execute()
         {
-            if (string.IsNullOrEmpty(Config))
-                Config = "debug";
+            if (!ValidateConfig())
+            {
+                Log.LogError("[Deploy] Configuration not valid ({0}), must be release or debug", Config);
+                return false;
+            }
 
             if (!ValidatePlatform())
             {
@@ -48,7 +61,7 @@ namespace SG.MSBuild.Tasks
                 return false;
             }
 
-            FileInfo appFile = GetApppFile(dir);
+            FileInfo appFile = GetAppFile(dir);
             if (appFile == null)
             {
                 Log.LogError("[Deploy] No {0} app found in the given folder '{1}'", Platform, SourceDirectory);
@@ -61,26 +74,25 @@ namespace SG.MSBuild.Tasks
 
         private bool UploadFile(FileInfo appFile)
         {
-            bool result;
-            using (var client = new HttpClient())
             using (var formData = new MultipartFormDataContent())
             using (var stream = File.OpenRead(appFile.FullName))
             {
                 ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 
                 HttpContent configContent = new StringContent(Config.ToLower());
-                formData.Add(configContent, "config");
+                formData.Add(configContent, ConfigParameter);
 
                 HttpContent fileContent = new StreamContent(stream);
-                formData.Add(fileContent, "app_name", appFile.Name);
+                formData.Add(fileContent, FileParameter, appFile.Name);
 
-                var response = client.PostAsync(Url, formData).Result;
-                Log.LogMessage(response.Content.ReadAsStringAsync().Result);
-                
-                result = response.IsSuccessStatusCode;
+                using (var client = new HttpClient())
+                {
+                    var response = client.PostAsync(Url, formData).Result;
+                    Log.LogMessage(response.Content.ReadAsStringAsync().Result);
+
+                    return response.IsSuccessStatusCode;
+                }
             }
-
-            return result;
         }
 
         private bool ValidatePlatform()
@@ -88,7 +100,12 @@ namespace SG.MSBuild.Tasks
             return Enum.TryParse(Platform, true, out _mobilePlatform);
         }
 
-        private FileInfo GetApppFile(DirectoryInfo dir)
+        private bool ValidateConfig()
+        {
+            return (Config == "debug" || Config == "release");
+        }
+
+        private FileInfo GetAppFile(DirectoryInfo dir)
         {
             if (MobilePlatform.iOS == _mobilePlatform)
             {

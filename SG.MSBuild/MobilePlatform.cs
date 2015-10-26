@@ -10,6 +10,9 @@
 
 namespace SG.MSBuild
 {
+    /// <summary>
+    /// Available mobile platforms for certain tasks.
+    /// </summary>
     public enum MobilePlatform
     {
         Android,
