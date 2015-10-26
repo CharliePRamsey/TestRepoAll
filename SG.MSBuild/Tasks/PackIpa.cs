@@ -1,8 +1,8 @@
 ﻿//-----------------------------------------------------------------
-//  Copyright © 2013 Schell Games, LLC. All Rights Reserved. 
+//  Copyright © 2015 Schell Games, LLC. All Rights Reserved. 
 //
 //  Author: Eric S. Policaro
-//  Date:   10/31/2013
+//  Date:   10/16/2015
 //-----------------------------------------------------------------
 
 using System.Diagnostics;

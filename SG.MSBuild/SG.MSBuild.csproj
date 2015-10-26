@@ -59,6 +59,10 @@
     <Compile Include="Unity\SystemDirectory.cs" />
     <Compile Include="Unity\UnityAppLocator.cs" />
     <Compile Include="Unity\UnityProject.cs" />
+    <Compile Include="PerforceRevisionProvider.cs" />
+    <Compile Include="PerforceInfo.cs" />
+    <Compile Include="Tasks\PerforceRevision.cs" />
+    <Compile Include="IRevisionProvider.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="SG.MSBuild.tasks">
