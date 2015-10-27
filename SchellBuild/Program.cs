@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using SG.MSBuild;
 using System.Diagnostics;
+using System.IO;
 
 
 namespace SchellBuild
@@ -12,23 +13,16 @@ namespace SchellBuild
     {
         static void Main(string[] args)
         {
-            if(args.Length < 1)
-            {
-                Console.WriteLine("Must specify a workspace as the first argument.");
-                return;
-            }
+            string networkPath = "\\\\polarity\\Projects\\SchellBuild\\NetworkCopyTest.txt";
 
-            string workspace = args[0];
-            var perforceInfo = new PerforceInfo
-            {
-                Workspace = workspace,
-                Username = "epolicaro",
-                Host = "192.168.7.41:1666",
-                Project = "Breathe"
-            };
+            Console.WriteLine("Network File Exists={0}", File.Exists(networkPath));
 
-            var version = new PerforceRevisionProvider(perforceInfo);
-            Console.WriteLine(version.GetRevision());
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string localPath = Path.Combine(desktop, "LocalCopy.txt");
+            if (File.Exists(localPath))
+                File.Delete(localPath);
+
+            File.Copy(networkPath, localPath);
         }
     }
 }
