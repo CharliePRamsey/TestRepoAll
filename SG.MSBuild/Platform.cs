@@ -40,16 +40,5 @@ namespace SG.MSBuild
         {
             return (ext == ".apk" || ext == ".ipa");
         }
-
-        /// <summary>
-        /// Gets the version of SchellBuild currently in use.
-        /// </summary>
-        /// <returns>Assembly version</returns>
-        /// <param name="path">Path to the assembly</param>
-        public static Version GetBuildVersion(string path)
-        {
-            var versionString = FileVersionInfo.GetVersionInfo(path).ProductVersion;
-            return new Version(versionString);
-        }
     }    
 }

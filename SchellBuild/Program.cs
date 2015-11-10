@@ -1,12 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using SG.MSBuild;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
-
 
 namespace SchellBuild
 {
@@ -18,12 +12,12 @@ namespace SchellBuild
             if (VerifyConnection(networkPath))
             {
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-                string localPath = Path.Combine(desktop, "SG.MSBuild.dll");
+                string localPath = "SG.MSBuild.dll";
                 if (File.Exists(localPath))
                     File.Delete(localPath);
 
                 File.Copy(networkPath, localPath);
-                Console.WriteLine(Platform.GetBuildVersion(localPath));
+                Console.WriteLine(GetBuildVersion(localPath));
                 return 0;
             }
             else
@@ -34,13 +28,13 @@ namespace SchellBuild
 
         static string GetNetworkPath()
         {
-            if (Platform.IsApple())
+            if (IsApple())
             {
-                return string.Format("/Volumes/Projects/SchellBuild/SG.MSBuild.dll");
+                return "/Volumes/Projects/SchellBuild/SG.MSBuild.dll";
             }
             else
             {
-                return string.Format(@"\\polarity\Projects\SchellBuild\SG.MSBuild.dll");
+                return @"\\polarity\Projects\SchellBuild\SG.MSBuild.dll";
             }
         }
 
@@ -51,16 +45,31 @@ namespace SchellBuild
                 return true;
             }
 
-            if (Platform.IsApple())
+            string msg = "Could not connect to polarity, verify your network connection.";
+            if (IsApple())
             {
-                Console.WriteLine("Could not connect to polarity, ensure the drive is mounted at /Volumes/Projects.");
-            }
-            else
-            {
-                Console.WriteLine("Could not connect to polarity, verify your network connection.");
+                msg = "Could not connect to polarity, ensure the drive is mounted at /Volumes/Projects.";
             }
 
+            Console.WriteLine(msg);
             return false;
+        }
+
+        static bool IsApple()
+        {
+            return Environment.OSVersion.Platform == PlatformID.MacOSX ||
+                   Environment.OSVersion.Platform == PlatformID.Unix;
+        }
+
+        /// <summary>
+        /// Gets the version of SchellBuild currently in use.
+        /// </summary>
+        /// <returns>Assembly version</returns>
+        /// <param name="path">Path to the assembly</param>
+        static Version GetBuildVersion(string path)
+        {
+            var versionString = FileVersionInfo.GetVersionInfo(path).ProductVersion;
+            return new Version(versionString);
         }
     }
 }
