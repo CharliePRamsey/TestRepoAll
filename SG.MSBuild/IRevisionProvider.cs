@@ -8,8 +8,16 @@
 
 namespace SG.MSBuild
 {
+    /// <summary>
+    /// Classes implementing this interface can provide versioning information
+    /// from a version control system repository.
+    /// </summary>
     public interface IRevisionProvider
     {
+        /// <summary>
+        /// Gets the most recent (HEAD) revision of the repository.
+        /// </summary>
+        /// <returns>Revision number</returns>
         int GetRevision();
     }
 }

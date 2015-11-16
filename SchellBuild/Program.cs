@@ -6,12 +6,11 @@ namespace SchellBuild
 {
     class Program
     {
-        static int Main(string[] args)
+        static int Main()
         {
             string networkPath = GetNetworkPath();
             if (VerifyConnection(networkPath))
             {
-                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
                 string localPath = "SG.MSBuild.dll";
                 if (File.Exists(localPath))
                     File.Delete(localPath);
@@ -45,13 +44,9 @@ namespace SchellBuild
                 return true;
             }
 
-            string msg = "Could not connect to polarity, verify your network connection.";
-            if (IsApple())
-            {
-                msg = "Could not connect to polarity, ensure the drive is mounted at /Volumes/Projects.";
-            }
-
-            Console.WriteLine(msg);
+            Console.WriteLine(
+                IsApple() ? "Could not connect to polarity, ensure the drive is mounted at /Volumes/Projects."
+                          : "Could not connect to polarity, verify your network connection.");
             return false;
         }
 
