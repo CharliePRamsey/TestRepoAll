@@ -21,4 +21,3 @@ namespace SG.MSBuild
         int GetRevision();
     }
 }
-
