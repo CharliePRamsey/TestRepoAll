@@ -36,7 +36,6 @@ namespace SG.MSBuild
                 throw new ArgumentException("All fields in PerforceInfo must be filled out", "info");
 
             P4Path = "";
-
             Info = info;
         }
 

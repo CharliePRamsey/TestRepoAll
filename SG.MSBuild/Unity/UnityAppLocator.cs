@@ -43,9 +43,6 @@ namespace SG.MSBuild.Unity
         /// And array of file paths to 'Unity.exe'. The array will be empty if nothing
         /// is found.
         /// </returns>
-        /// <remarks>
-        /// Does not currently support OSX
-        /// </remarks>
         public static string[] FindExecutables()
         {
             var installDirs = new List<string>();
