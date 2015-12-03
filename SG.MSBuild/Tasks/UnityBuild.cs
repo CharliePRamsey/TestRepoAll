@@ -93,7 +93,7 @@ namespace SG.MSBuild.Tasks
         {
             if (string.IsNullOrEmpty(Config))
             {
-                Config = "debug";
+                Config = Configuration.Debug;
                 return true;
             }
 

@@ -16,6 +16,16 @@ namespace SG.MSBuild
     public static class Configuration
     {
         /// <summary>
+        /// Gets the string used to indicate a debug build
+        /// </summary>
+        public static string Debug { get { return "debug"; } }
+
+        /// <summary>
+        /// Gets the string used to indicate a release build
+        /// </summary>
+        public static string Release { get { return "release"; } }
+
+        /// <summary>
         /// Determines whether the specified configuration is valid.
         /// Valid confugrations are "release" and "debug". This check
         /// is not case sensitive.
@@ -34,7 +44,7 @@ namespace SG.MSBuild
         /// <returns>True if config is <b>debug</b>; False otherwise</returns>
         public static bool IsDebug(string config)
         {
-            return ConfigMatchesStringIgnoreCase(config, "debug");
+            return ConfigMatchesStringIgnoreCase(config, Debug);
         }
 
         /// <summary>
@@ -44,7 +54,7 @@ namespace SG.MSBuild
         /// <returns>True if config is <b>release</b>; False otherwise</returns>
         public static bool IsRelease(string config)
         {
-            return ConfigMatchesStringIgnoreCase(config, "release");
+            return ConfigMatchesStringIgnoreCase(config, Release);
         }
 
         private static bool ConfigMatchesStringIgnoreCase(string config, string match)
