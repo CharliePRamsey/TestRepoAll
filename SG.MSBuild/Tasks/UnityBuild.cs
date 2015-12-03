@@ -97,7 +97,7 @@ namespace SG.MSBuild.Tasks
                 return true;
             }
 
-            return string.Compare("debug", Config, StringComparison.OrdinalIgnoreCase) == 0;
+            return Configuration.IsDebug(Config);
         }
 
         private string GetUnityPath()

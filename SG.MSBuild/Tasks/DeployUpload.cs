@@ -102,7 +102,7 @@ namespace SG.MSBuild.Tasks
 
         private bool ValidateConfig()
         {
-            return (Config == "debug" || Config == "release");
+            return Configuration.IsValid(Config);
         }
 
         private FileInfo GetAppFile(DirectoryInfo dir)
