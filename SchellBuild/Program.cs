@@ -8,6 +8,13 @@ namespace SchellBuild
     {
         static int Main()
         {
+            string s = Console.ReadLine();
+            Console.WriteLine(s);
+            return 0;
+        }
+
+        static int TestDllCopy()
+        {
             string networkPath = GetNetworkPath();
             if (VerifyConnection(networkPath))
             {

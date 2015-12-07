@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PROJECT BUILD SCRIPT
+-->
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <Import Project="SchellBuild/SG.MSBuild.tasks" />
+
+  <PropertyGroup>
+    <!-- Unity -->
+    <UnityVersion>{{UNITY_VERSION}}</UnityVersion>
+    <Product>{{PRODUCT_NAME}}</Product>
+    <UnityProject>{{UNITY_FOLDER}}</UnityProject>
+    <Platform>Android</Platform>
+    <Config>Debug</Config>
+    <BuildSettings>Cardboard</BuildSettings>
+    
+    <!-- This is the expected output directory of your project, it may differ based on how your build settings are setup-->
+    <BuildOutput>$(UnityProject)/build/$(Platform)/$(Config)</BuildOutput>
+    <!-- Add additional properties as necessary for your project -->
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Product Versioning -->
+    <Major>0</Major>
+    <Minor>1</Minor>
+    <Revision>localbuild</Revision>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- iOS Properties -->
+    <XcodeFolder>$(BuildOutput)/$(Product)</XcodeFolder>
+    <XcodeApp>{{XCODE_APP}}</XcodeApp>
+    <CodeSign>iPhone Distribution: Schell Games LLC</CodeSign>
+    <Profile>{{PROFILE_UUID}}</Profile>
+  </PropertyGroup>
+
+  <Target Name="Build">
+    <RemoveDir Directories="$(BuildOutput)" />
+
+    <UnityBuild
+        RequiredVersion="$(UnityVersion)"
+        Platform="$(Platform)"
+        Config="$(Config)"
+        Method="SG.Build.CommandLineBuild.Build"
+        UnityProjectPath="$(UnityProject)"
+        Args="-settings $(BuildSettings)"
+        FindVersionStrict="true" />
+
+    <MSBuild Projects="{{THIS_FILE_NAME}}" Targets="iOS-Packaging"
+             Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
+
+    <LabelBuild
+        Major="$(Major)"
+        Minor="$(Minor)"
+        IncludeDate="true"
+        Revision="$(Revision)"
+        SourceDir="$(BuildOutput)" />
+  </Target>
+
+  <Target Name="iOS-Packaging" Condition="'$(Platform)'=='iOS'">
+    <Xcodebuild
+        XcodeFolder="$(XcodeFolder)"
+        CodeSignIdentity="$(CodeSign)"
+        Profile="$(Profile)" />
+
+    <PackIpa
+        XcodeFolder="$(XcodeFolder)"
+        OutputDir="$(BuildOutput)"
+        AppName="$(XcodeApp)"
+        IpaName="$(Product)" />
+  </Target>
+
+  <Target Name="Deploy-Upload">
+    <DeployUpload
+        Url="https://deploy.schellgames.com/api/0.2/upload"
+        SourceDirectory="$(BuildOutput)"
+        Config="$(Config)"
+        Platform="$(Platform)" />
+  </Target>
+
+</Project>
