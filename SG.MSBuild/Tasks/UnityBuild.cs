@@ -50,14 +50,31 @@ namespace SG.MSBuild.Tasks
             {
                 unityProcess.StartInfo = new ProcessStartInfo
                 {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
                     FileName = GetUnityPath(),
                     Arguments = GetArgs()
                 };
 
                 try
                 {
+                    unityProcess.OutputDataReceived += (sender, args) => 
+                    {
+                        if(!string.IsNullOrEmpty(args.Data))
+                            Log.LogMessage(MessageImportance.High, "{0}", args.Data);
+                    };
+                    unityProcess.ErrorDataReceived += (sender, args) =>
+                    {
+                        if(!string.IsNullOrEmpty(args.Data))
+                            Log.LogWarning(args.Data);
+                    };
+
                     Log.LogMessage("[UnityBuild] Build the Unity player...");
                     unityProcess.Start();
+                    unityProcess.BeginOutputReadLine();
+                    unityProcess.BeginErrorReadLine();
                     unityProcess.WaitForExit();
 
                     return (unityProcess.ExitCode == 0);
@@ -79,7 +96,7 @@ namespace SG.MSBuild.Tasks
             string outputArg = !string.IsNullOrEmpty(OutputDirectory)
                 ? "-outputDir " + OutputDirectory : "";
             return string.Format(
-                @"-projectPath  ""{0}"" -executeMethod {1} -quit -log -batchmode -nographics -platform {2} {3} {4} {5}",
+                @"-projectPath  ""{0}"" -executeMethod {1} -quit -batchmode -nographics -platform {2} {3} {4} {5} -logFile",
                 projectInfo.FullName,
                 Method,
                 Platform,

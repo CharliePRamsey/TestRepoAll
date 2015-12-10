@@ -46,18 +46,12 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Tokens.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SG.MSBuild\SG.MSBuild.csproj">
       <Project>{D806BB13-92D6-4872-B41B-F1B996674146}</Project>
       <Name>SG.MSBuild</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="script-template.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ProjectExtensions>
