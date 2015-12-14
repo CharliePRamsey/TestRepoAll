@@ -74,8 +74,4 @@
     </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- Copy the dll to a test location so we can try the targets ourselves -->
-  <Target Name="AfterBuild">
-    <Copy SourceFiles="$(OutputPath)\$(AssemblyName).dll" DestinationFolder="$(TestLocation)" />
-  </Target>
 </Project>
