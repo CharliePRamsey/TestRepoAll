@@ -66,6 +66,9 @@
     <Compile Include="IRevisionProvider.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="build.msbuild">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Include="SG.MSBuild.tasks">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
