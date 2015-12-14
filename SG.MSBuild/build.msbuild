@@ -2,6 +2,8 @@
 <!--
     PROJECT BUILD SCRIPT
     
+    Place a copy of this script into the project's root folder.
+    
     Any required changes are marked with a TODO.
     
     This script is intiailly configured for projects that are using the 
