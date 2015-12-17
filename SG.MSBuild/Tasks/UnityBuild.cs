@@ -71,7 +71,7 @@ namespace SG.MSBuild.Tasks
                             Log.LogWarning(args.Data);
                     };
 
-                    Log.LogMessage("[UnityBuild] Build the Unity player...");
+                    Log.LogMessage(MessageImportance.High, "[UnityBuild] Build the Unity player...");
                     unityProcess.Start();
                     unityProcess.BeginOutputReadLine();
                     unityProcess.BeginErrorReadLine();

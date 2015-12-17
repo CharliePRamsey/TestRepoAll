@@ -73,7 +73,7 @@ namespace SG.MSBuild.Tasks
                         label, 
                         f.Extension);
 
-                    Log.LogMessage("[Label] {0} -> {1}", f.Name, newName);
+                    Log.LogMessage(MessageImportance.High, "[Label] {0} -> {1}", f.Name, newName);
                     newName = Path.Combine(f.DirectoryName, newName);
                     if (!File.Exists(newName))
                     {

@@ -58,7 +58,7 @@ namespace SG.MSBuild.Tasks
             proc.ErrorDataReceived += (sender, args) =>
             {
                 if(!string.IsNullOrEmpty(args.Data))
-                        Log.LogWarning(args.Data);
+                    Log.LogWarning(args.Data);
             };
 
             proc.Start();

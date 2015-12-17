@@ -55,19 +55,21 @@ namespace SG.MSBuild.Tasks
             proc.OutputDataReceived += (sender, args) => 
             {
                if(!string.IsNullOrEmpty(args.Data))
-                        Log.LogMessage(MessageImportance.High, "{0}", args.Data);
+                   Log.LogMessage(MessageImportance.High, "{0}", args.Data);
             };
             proc.ErrorDataReceived += (sender, args) =>
             {
                 if(!string.IsNullOrEmpty(args.Data))
-                        Log.LogError(args.Data);
+                    Log.LogError(args.Data);
             };
             
             proc.Start();
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
             proc.WaitForExit();
-            Log.LogMessage("[Pack Ipa] Process complete {0}", proc.ExitCode);
+
+            Log.LogMessage(MessageImportance.High, "[Pack Ipa] Process complete {0}", 
+                proc.ExitCode);
             return proc.ExitCode == 0;
         } 
     }
