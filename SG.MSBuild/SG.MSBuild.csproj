@@ -52,6 +52,7 @@
     <Compile Include="MobilePlatform.cs" />
     <Compile Include="Platform.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Tasks\DirCopy.cs" />
     <Compile Include="Tasks\DeployUpload.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
@@ -68,6 +69,7 @@
   <ItemGroup>
     <None Include="build.msbuild">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <SubType>Designer</SubType>
     </None>
     <None Include="SG.MSBuild.tasks">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
