@@ -6,10 +6,9 @@
 //-----------------------------------------------------------------
 using System;
 using System.IO;
-using System.Linq;
 using Microsoft.Build.Framework;
 
-namespace SchellGames.MSBuild.Tasks
+namespace SG.MSBuild.Tasks
 {
     public class CleanBuilds : Microsoft.Build.Utilities.Task
     {
