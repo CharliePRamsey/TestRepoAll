@@ -70,44 +70,53 @@
 
     <Target Name="Build">
         <RemoveDir Directories="$(BuildOutput)" />
-
-       <!-- The method/args here are used by the Framework Build module.
-            This task can execute any Unity command line method, so change
-            it up the project is not using the Unity Framework.
-            
-            TODO: Update if not using the Build module
-       -->
-        <UnityBuild
-            RequiredVersion="$(UnityVersion)"
-            Platform="$(Platform)"
-            Config="$(Config)"
-            Method="SG.Build.CommandLineBuild.Build"
-            UnityProjectPath="$(UnityProject)"
-            Args="-settings $(BuildSettings)"
-            FindVersionStrict="true" />
-
-        <!-- Only activates for iOS builds -->
-        <MSBuild Projects="olympia.msbuild" Targets="iOS-Packaging"
-                 Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
-
+      
         <!-- TODO: Uncomment to inject the perforce revision number
         <PerforceRevision
                 Username="$(Username)"
                 Project="$(Product)"
                 Host="$(PerforceHost)"
                 Workspace="$(Workspace)">
-            <Output 
-                TaskParameter="Revision"
-                PropertyName="Revision" />
+          <Output 
+            TaskParameter="Revision"
+            PropertyName="Revision" />
         </PerforceRevision>
         -->
+      
+        <!-- TODO: Uncomment if using the revision.txt game versioning technique
+        <WriteLinesToFile
+          File="$(UnityProject)\Assets\Resources\revision.txt"
+          Lines="$(Revision)"
+          Overwrite="False"
+          Encoding="UTF-8" />
+        -->
 
+        <!-- TODO: Update if not using the Build module
+            The method/args here are used by the Framework Build module.
+            This task can execute any Unity command line method, so change
+            it up the project is not using the Unity Framework.
+        -->
+        <UnityBuild
+          RequiredVersion="$(UnityVersion)"
+          Platform="$(Platform)"
+          Config="$(Config)"
+          Method="SG.Build.CommandLineBuild.Build"
+          UnityProjectPath="$(UnityProject)"
+          Args="-settings $(BuildSettings)"
+          FindVersionStrict="true" />
+
+        <!-- Only activates for iOS builds -->
+        <MSBuild Projects="olympia.msbuild" Targets="iOS-Packaging"
+                 Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
+        
+        <!-- TODO: Uncomment to label mobile builds (ipa/apk)
         <LabelBuild
             Major="$(Major)"
             Minor="$(Minor)"
             IncludeDate="true"
             Revision="$(Revision)"
             SourceDir="$(BuildOutput)" />
+         -->
     </Target>
 
     <Target Name="iOS-Packaging" Condition="'$(Platform)'=='iOS'">

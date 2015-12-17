@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PROJECT BUILD SCRIPT
+    
+    Place a copy of this script into the project's root folder.
+    
+    Any required changes are marked with a TODO.
+    
+    This script is intiailly configured for projects that are using the 
+    Unity Framework with the Build module. This script will be called,
+    primarily, via Jenkins or from the command line, ex:
+    
+    msbuild build.msbuild /t:Build /p:Platform=iOS /p:Config=debug /p:Revision=12345
+-->
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+    <Import Project="SG.MSBuild/bin/Debug/SG.MSBuild.tasks" />
+
+    <Target Name="Build" DependsOnTargets="PreBuild">
+        <WriteLinesToFile
+            File="test.txt"
+            Lines="Hello, it's me."
+            Overwrite="False"
+            Encoding="UTF-8" />
+    </Target>
+
+    <Target Name="PreBuild">
+
+        <MSBuild Projects="SchellBuild.sln" Targets="Rebuild" Properties="Configuration=Debug" />
+    </Target>
+
+</Project>
