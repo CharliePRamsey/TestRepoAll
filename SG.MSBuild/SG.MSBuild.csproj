@@ -52,6 +52,7 @@
     <Compile Include="MobilePlatform.cs" />
     <Compile Include="Platform.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Tasks\CleanBuilds.cs" />
     <Compile Include="Tasks\DirCopy.cs" />
     <Compile Include="Tasks\DeployUpload.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />

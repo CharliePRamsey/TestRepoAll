@@ -6,4 +6,5 @@
   <UsingTask TaskName="DeployUpload" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="PerforceRevision" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="DirCopy" AssemblyFile="SG.MSBuild.dll" />
+  <UsingTask TaskName="CleanBuilds" AssemblyFile="SG.MSBuild.dll" />
 </Project>
