@@ -11,7 +11,7 @@ using System.Linq;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-
+using System.Threading.Tasks;
 using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
@@ -87,10 +87,36 @@ namespace SG.MSBuild.Tasks
 
                 using (var client = new HttpClient())
                 {
-                    var response = client.PostAsync(Url, formData).Result;
-                    Log.LogMessage(response.Content.ReadAsStringAsync().Result);
-
-                    return response.IsSuccessStatusCode;
+                    try
+                    {
+                        client.Timeout = TimeSpan.FromMilliseconds(-1.0);
+                        HttpResponseMessage response = client.PostAsync(Url, formData).Result;
+                        Log.LogMessage(response.Content.ReadAsStringAsync().Result);
+                        return response.IsSuccessStatusCode;
+                    }
+                    catch (TaskCanceledException exception)
+                    {
+                        Log.LogError("TASK CANCELED");
+                        Log.LogErrorFromException(exception);
+                        return false;
+                    }
+                    catch (OperationCanceledException exception)
+                    {
+                        Log.LogError("OPERATION CANCELED");
+                        Log.LogErrorFromException(exception);
+                        return false;
+                    }
+                    catch (TimeoutException exception)
+                    {
+                        Log.LogError("TIMEOUT");
+                        Log.LogErrorFromException(exception);
+                        return false;
+                    }
+                    catch (Exception exception)
+                    {
+                        Log.LogErrorFromException(exception);
+                        return false;
+                    }
                 }
             }
         }

@@ -71,18 +71,6 @@
     <Target Name="Build">
         <RemoveDir Directories="$(BuildOutput)" />
       
-        <!-- TODO: Uncomment to inject the perforce revision number
-        <PerforceRevision
-                Username="$(Username)"
-                Project="$(Product)"
-                Host="$(PerforceHost)"
-                Workspace="$(Workspace)">
-          <Output 
-            TaskParameter="Revision"
-            PropertyName="Revision" />
-        </PerforceRevision>
-        -->
-      
         <!-- TODO: Uncomment if using the revision.txt game versioning technique
         <WriteLinesToFile
           File="$(UnityProject)\Assets\Resources\revision.txt"
@@ -108,7 +96,19 @@
         <!-- Only activates for iOS builds -->
         <MSBuild Projects="olympia.msbuild" Targets="iOS-Packaging"
                  Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
-        
+
+       <!-- TODO: Uncomment to inject the perforce revision number
+        <PerforceRevision
+                Username="$(Username)"
+                Project="$(Product)"
+                Host="$(PerforceHost)"
+                Workspace="$(Workspace)">
+          <Output 
+            TaskParameter="Revision"
+            PropertyName="Revision" />
+        </PerforceRevision>
+        -->
+      
         <!-- TODO: Uncomment to label mobile builds (ipa/apk)
         <LabelBuild
             Major="$(Major)"
