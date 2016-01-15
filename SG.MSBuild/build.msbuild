@@ -18,20 +18,20 @@
 
     <PropertyGroup>
         <!-- TODO: Required Unity Version -->
-        <UnityVersion>5.3.0</UnityVersion>              
+        <UnityVersion>5.3.1</UnityVersion>              
       
         <!-- TODO: Project/Product Name -->
         <Product>ProductName</Product>
 
         <!-- TODO: Path to the Unity folder in your project -->
-        <UnityProject>ProjectFolder/UnitFolder</UnityProject>
+        <UnityProject>ProjectFolder/UnityFolder</UnityProject>
         
         <!-- Platform/Config are defaults, change these when starting the build -->
         <Platform>iOS</Platform>
         <Config>Debug</Config>
       
         <!-- TODO: Used by the Framework Build module, remove as needed -->      
-        <BuildSettings>Cardboard</BuildSettings>
+        <BuildSettings>BuildSettings</BuildSettings>
       
         <!-- TODO: This may need to be changed based on which build strategy you are using -->
         <BuildOutput>$(UnityProject)/build/$(Platform)/$(Config)</BuildOutput>
@@ -75,8 +75,7 @@
         <WriteLinesToFile
           File="$(UnityProject)\Assets\Resources\revision.txt"
           Lines="$(Revision)"
-          Overwrite="False"
-          Encoding="UTF-8" />
+          Overwrite="True"/>
         -->
 
         <!-- TODO: Update if not using the Build module
@@ -94,7 +93,7 @@
           FindVersionStrict="true" />
 
         <!-- Only activates for iOS builds -->
-        <MSBuild Projects="olympia.msbuild" Targets="iOS-Packaging"
+        <MSBuild Projects="build.msbuild" Targets="iOS-Packaging"
                  Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
 
        <!-- TODO: Uncomment to inject the perforce revision number
