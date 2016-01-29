@@ -96,10 +96,10 @@ namespace SG.MSBuild.Tasks
             string outputArg = !string.IsNullOrEmpty(OutputDirectory)
                 ? "-outputDir " + OutputDirectory : "";
             return string.Format(
-                @"-projectPath  ""{0}"" -executeMethod {1} -quit -batchmode -nographics -platform {2} {3} {4} {5} -logFile",
+                @"-projectPath  ""{0}"" -executeMethod {1} -quit -batchmode -nographics -buildTarget {2} {3} {4} {5} -logFile",
                 projectInfo.FullName,
                 Method,
-                Platform,
+                Platform.ToLower(),
                 IsConfigDebug() ? "-debug" : string.Empty,
                 outputArg,
                 Args
