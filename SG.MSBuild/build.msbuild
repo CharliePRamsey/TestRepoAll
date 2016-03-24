@@ -35,6 +35,10 @@
       
         <!-- TODO: This may need to be changed based on which build strategy you are using -->
         <BuildOutput>$(UnityProject)/build/$(Platform)/$(Config)</BuildOutput>
+    
+        <!-- TODO: Uncomment for builds copied to polarity  
+        <Polarity>\\Polarity\Projects\$(Product)\Builds</Polarity>
+        -->
     </PropertyGroup>
 
     <!-- TODO: Uncomment for perforce projects (sub in real workspace name)
@@ -70,7 +74,19 @@
 
     <Target Name="Build">
         <RemoveDir Directories="$(BuildOutput)" />
-      
+        
+        <!-- TODO: Uncomment to inject the perforce revision number
+        <PerforceRevision
+                Username="$(Username)"
+                Project="$(Product)"
+                Host="$(PerforceHost)"
+                Workspace="$(Workspace)">
+          <Output 
+            TaskParameter="Revision"
+            PropertyName="Revision" />
+        </PerforceRevision>
+        -->
+        
         <!-- TODO: Uncomment if using the revision.txt game versioning technique
         <WriteLinesToFile
           File="$(UnityProject)\Assets\Resources\revision.txt"
@@ -106,6 +122,18 @@
             TaskParameter="Revision"
             PropertyName="Revision" />
         </PerforceRevision>
+        -->
+      
+        <!-- TODO: Uncomment for builds copied to polarity 
+        <PropertyGroup>
+            <PolarityFolder>$(Polarity)\$(Config)</PolarityFolder>
+        </PropertyGroup>
+        
+        <DirCopy
+            SourceFolder="$(BuildOutput)"
+            DestinationFolder="$(PolarityFolder)\$(Product)_$(Revision)_$(Config)"
+            Recursive="True"
+            RemoveDestination="True" />
         -->
       
         <!-- TODO: Uncomment to label mobile builds (ipa/apk)
