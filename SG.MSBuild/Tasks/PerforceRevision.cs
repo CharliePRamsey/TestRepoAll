@@ -23,23 +23,29 @@ namespace SG.MSBuild.Tasks
 
         [Required]
         public string Workspace { get; set; }
+        
+        public string P4Path { get; set;}
 
         [Output]
         public int Revision { get; set; }
 
         public override bool Execute()
         {
-            var info = new PerforceInfo
+            var perforce = new PerforceRevisionProvider(new PerforceInfo
             {
                 Username = Username,
                 Project = Project,
                 Host = Host,
-                Workspace = Workspace
-            };
-
-            var perforce = new PerforceRevisionProvider(info);
+                Workspace = Workspace,
+                P4Path = P4Path
+            });
 
             Revision = perforce.GetRevision();
+            foreach(string err in perforce.Errors)
+            {
+                Log.LogError(err);
+            }
+            
             return true;
         }
     }

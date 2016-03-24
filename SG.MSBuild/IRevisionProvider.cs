@@ -6,6 +6,8 @@
 //  Created: October 16 2015
 // ------------------------------------------------------------------------------
 
+using System.Collections.Generic;
+
 namespace SG.MSBuild
 {
     /// <summary>
@@ -19,5 +21,10 @@ namespace SG.MSBuild
         /// </summary>
         /// <returns>Revision number</returns>
         int GetRevision();
+        
+        /// <summary>
+        /// Gets any errors that ocurred while retrieving the revision number.
+        /// </summary>
+        IEnumerable<string> Errors { get; }
     }
 }
