@@ -110,7 +110,7 @@
 
         <!-- Only activates for iOS builds -->
         <MSBuild Projects="build.msbuild" Targets="iOS-Packaging"
-                 Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);Revision=$(Revision);" />
+                 Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
 
        <!-- TODO: Uncomment to inject the perforce revision number
         <PerforceRevision
