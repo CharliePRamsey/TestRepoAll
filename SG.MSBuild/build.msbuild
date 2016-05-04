@@ -112,7 +112,9 @@
         <MSBuild Projects="build.msbuild" Targets="iOS-Packaging"
                  Properties="Platform=$(Platform);XcodeFolder=$(XcodeFolder);Profile=$(Profile);XcodeApp=$(XcodeApp);Product=$(Product);BuildOutput=$(BuildOutput);" />
 
-       <!-- TODO: Uncomment to inject the perforce revision number
+       <!-- TODO: Uncomment to inject the perforce revision number. This second call
+	        is necessary as the previous iOS-Packaging task is called conditionally,
+			which resets local Properties, including Revision.
         <PerforceRevision
                 Username="$(Username)"
                 Project="$(Product)"
