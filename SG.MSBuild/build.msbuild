@@ -49,9 +49,9 @@
     </PropertyGroup> -->
   
     <PropertyGroup>
-        <!-- Product Versioning -->
-        <Major>0</Major>
-        <Minor>1</Minor>
+        <!-- Product Versioning. Change to have Major/Minor number appear in mobile build filename. -->
+        <Major>-1</Major>
+        <Minor>-1</Minor>
       
         <!-- If using SVN, the revision number should be injected here -->
         <Revision>localbuild</Revision>
