@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml;
 
 namespace SG.MSBuild.Unity
@@ -94,6 +95,16 @@ namespace SG.MSBuild.Unity
         /// </summary>
         /// <param name="version">
         /// String should be in the form {major}.{minor}.{build} where each numeric value is a unsigned integer.
+        /// 
+        /// Note that there is optional support for finding a specific patch version. However, this functionallity is not 
+        /// consitent between OSX and Windows.
+        /// 
+        /// + On Windows, the executable has a version number of the form X.X.X.XXXXX. The 4th  number appears to be
+        /// an source control revision number. To find the number, right click the exe, choose "Propertie"s and then click 
+        /// the Details tab. The full version number will be listed as "File Version". 
+        /// + On OSX, The version number is a string embedded within the plist.info file that is contained within the
+        /// application bundle. Typically, this version number is identical to the user facing number that Unity publicly 
+        /// publishes.
         /// </param>
         /// <param name="path">
         /// Path to the unity executable if found (empty if not found).
@@ -104,18 +115,23 @@ namespace SG.MSBuild.Unity
         /// <exception cref="InvalidVersionFormat">Thrown if the version string is not formatted correctly.</exception>
         public static bool TryFindVersion(string version, out string path)
         {
+            string revisionOrPatch = string.Empty;
+
             path = "";
+
             try
             {
-                string[] values = version.Split('.');
+                Match values = Regex.Match(version, @"(\d*)\.(\d*)\.(\d*)\.?(.*)");
 
-                if (values.Length < 3)
+                if (!values.Success)
                     throw new InvalidVersionFormat(version);
 
                 string findPath;
-                if(TryFindVersion(Convert.ToInt32(values[0]),
-                                  Convert.ToInt32(values[1]),
-                                  Convert.ToInt32(values[2]), out findPath))
+                if(TryFindVersion(Convert.ToInt32(values.Groups[1].Value), // Index 0 will be the entire captured string, so start at 4 instead.
+                                  Convert.ToInt32(values.Groups[2].Value),
+                                  Convert.ToInt32(values.Groups[3].Value),
+                                  values.Groups[4].Value,                  // The remainder of the version string. This will either be a source control revision number (on Windows) or an letter followed by a patch number (OSX).
+                                  out findPath))
                 {
                     path = findPath;
                     return true;
@@ -137,7 +153,8 @@ namespace SG.MSBuild.Unity
         /// <param name="major">Major version of executable</param>
         /// <param name="minor">Minor version of executable</param>
         /// <param name="build">Build version of executable</param>
-        public static bool GetVersionOsx(string filename, out int major, out int minor, out int build)
+        /// <param name="revisionOrPatch">Optional patch or revision number of the executable.</param>
+        public static bool GetVersionOsx(string filename, out int major, out int minor, out int build, out string revisionOrPatch)
         {
             int idx = filename.LastIndexOf('/');
             string plistfile = filename.Substring(0, idx) + "/../Info.plist";
@@ -159,7 +176,7 @@ namespace SG.MSBuild.Unity
                     string strMinor = strRest.Substring(0, strRest.IndexOf("."));
                     string strBuild = strRest.Substring(strRest.IndexOf(".") + 1);
 
-                    // Build may contain letters, we only want numeric values up to the letter if any
+                    // Build may contain letters, we only want numeric values up to the letter if any character.
                     string strBuildNum = "";
 
                     int i;
@@ -174,6 +191,12 @@ namespace SG.MSBuild.Unity
                     major = Convert.ToInt32(strMajor);
                     minor = Convert.ToInt32(strMinor);
                     build = Convert.ToInt32(strBuildNum);
+                    
+                    // Determine if there is a patch (p{num}) or revision (f{num}) tag located after the build number.
+                    if (i < strBuild.Length - 1)
+                        revisionOrPatch = strBuild.Substring(i, strBuild.Length - 1);
+                    else
+                        revisionOrPatch = string.Empty;
 
                     reader.Close();
                     return true;
@@ -182,6 +205,7 @@ namespace SG.MSBuild.Unity
             major = 0;
             minor = 0;
             build = 0;
+            revisionOrPatch = string.Empty;
             return false;
         }
 
@@ -191,10 +215,14 @@ namespace SG.MSBuild.Unity
         /// <param name="major">Major version of executable.</param>
         /// <param name="minor">Minor Version of executable.</param>
         /// <param name="build">Build version of executable.</param>
+        /// <param name="revisionOrPatch">
+        /// Optional "Private Part" section of the version number. This can be used for searching for a specific patch version.
+        /// Pass null if you do not care about matching a specific patch version.
+        /// </param>
         /// <param name="path">Path to the unity executable if found (empty if not found).</param>
         /// <returns>The path to the Unity executable.</returns>
         /// <exception cref="UnityVersionNotInstalled">Thrown if the specified Unity version is not installed.</exception>
-        public static bool TryFindVersion(int major, int minor, int build, out string path)
+        public static bool TryFindVersion(int major, int minor, int build, string revisionOrPatch, out string path)
         {
             string[] exes = FindExecutables();
             path = "";
@@ -206,24 +234,56 @@ namespace SG.MSBuild.Unity
                 if (Platform.IsApple())
                 {
                     int majorVer, minorVer, buildVer;
-                    GetVersionOsx(exes[i], out majorVer, out minorVer, out buildVer);
+                    string revOrPatchVer;
+                    GetVersionOsx(exes[i], out majorVer, out minorVer, out buildVer, out revOrPatchVer);
 
-                    if (majorVer == major &&
-                        minorVer == minor &&
-                        buildVer == build)
+                    // If no revision or patch was specified, just compare the first three numbers.
+                    if (string.IsNullOrWhiteSpace(revisionOrPatch))
                     {
-                        path = exes[i];
-                        return true;
+                        if (majorVer == major &&
+                            minorVer == minor &&
+                            buildVer == build)
+                        {
+                            path = exes[i];
+                            return true;
+                        }
+                    }
+                    else
+                    {
+                        if (majorVer == major &&
+                            minorVer == minor &&
+                            buildVer == build &&
+                            !string.IsNullOrWhiteSpace(revOrPatchVer) &&
+                            string.Equals(revisionOrPatch, revOrPatchVer, StringComparison.OrdinalIgnoreCase))
+                        {
+                            path = exes[i];
+                            return true;
+                        }
                     }
                 }
                 else
                 {
-                    if (fileInfo.FileMajorPart == major &&
-                        fileInfo.FileMinorPart == minor &&
-                        fileInfo.FileBuildPart == build)
+                    // If no revision or patch was specified, just compare the first three numbers.
+                    if (string.IsNullOrWhiteSpace(revisionOrPatch))
                     {
-                        path = exes[i];
-                        return true;
+                        if (fileInfo.FileMajorPart == major &&
+                            fileInfo.FileMinorPart == minor &&
+                            fileInfo.FileBuildPart == build)
+                        {
+                            path = exes[i];
+                            return true;
+                        }
+                    }
+                    else
+                    {
+                        if (fileInfo.FileMajorPart == major &&
+                            fileInfo.FileMinorPart == minor &&
+                            fileInfo.FileBuildPart == build &&
+                            fileInfo.FilePrivatePart == Convert.ToInt32(revisionOrPatch))
+                        {
+                            path = exes[i];
+                            return true;
+                        }
                     }
                 }
             }
@@ -323,21 +383,12 @@ namespace SG.MSBuild.Unity
     /// </summary>
     public class UnityVersionNotInstalled : Exception
     {
-        public UnityVersionNotInstalled(int major, int minor, int build)
-            : base(string.Format("Could not find Unity v{0}.{1}.{2} installed on the system!", major, minor, build))
-        {
-            Major = major;
-            Minor = minor;
-            Build = build;
-        }
-
         public UnityVersionNotInstalled(string requiredVersion)
             : base(string.Format("Could not find Unity v{0} installed on the system!", requiredVersion))
         {
+            Version = requiredVersion;
         }
 
-        public int Major { get; private set; }
-        public int Minor { get; private set; }
-        public int Build { get; private set; }
+        public string Version { get; private set; }
     }
 }
