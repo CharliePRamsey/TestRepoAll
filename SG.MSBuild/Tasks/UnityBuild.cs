@@ -38,6 +38,8 @@ namespace SG.MSBuild.Tasks
 
         public bool FindVersionStrict { get; set; }
 
+        public string UnityOverride { get; set; }
+
         public override bool Execute()
         {
             if(!UnityProject.IsProject(UnityProjectPath))
@@ -119,6 +121,17 @@ namespace SG.MSBuild.Tasks
 
         private string GetUnityPath()
         {
+            if (!string.IsNullOrEmpty(UnityOverride))
+            {
+                Log.LogMessage("Using Unity Override Path: " + UnityOverride);
+                if (File.Exists(UnityOverride))
+                {
+                    return UnityOverride;
+                }
+
+                Log.LogWarning("Specified Unity executable could not be found, will attempt to locate with the version number.");
+            }
+
             Log.LogMessage("Find Unity: " + RequiredVersion);
             string path;
             if (UnityAppLocator.TryFindVersion(RequiredVersion, out path))

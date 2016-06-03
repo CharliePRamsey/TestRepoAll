@@ -115,10 +115,7 @@ namespace SG.MSBuild.Unity
         /// <exception cref="InvalidVersionFormat">Thrown if the version string is not formatted correctly.</exception>
         public static bool TryFindVersion(string version, out string path)
         {
-            string revisionOrPatch = string.Empty;
-
             path = "";
-
             try
             {
                 Match values = Regex.Match(version, @"(\d*)\.(\d*)\.(\d*)\.?(.*)");
@@ -127,10 +124,15 @@ namespace SG.MSBuild.Unity
                     throw new InvalidVersionFormat(version);
 
                 string findPath;
-                if(TryFindVersion(Convert.ToInt32(values.Groups[1].Value), // Index 0 will be the entire captured string, so start at 4 instead.
+                if(TryFindVersion(
+                                  // Index 0 will be the entire captured string, so start at 4 instead.
+                                  Convert.ToInt32(values.Groups[1].Value), 
                                   Convert.ToInt32(values.Groups[2].Value),
                                   Convert.ToInt32(values.Groups[3].Value),
-                                  values.Groups[4].Value,                  // The remainder of the version string. This will either be a source control revision number (on Windows) or an letter followed by a patch number (OSX).
+                                   // The remainder of the version string. 
+                                   // This will either be a source control revision number (on Windows) 
+                                   // or a letter followed by a patch number (OSX)
+                                  values.Groups[4].Value,                  
                                   out findPath))
                 {
                     path = findPath;
