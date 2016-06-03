@@ -17,16 +17,22 @@ namespace SG.MSBuild.Tasks
     /// <summary>
     /// Label a mobile application (apk or ipa) with versioning information.
     /// 
-    /// An app with the name 'Example.ipa' would be renamed to
-    /// 'Example_v(Major)_(Minor)_r(Revision).ipa'.
+    /// The task will attempt to smartly build the revision information
+    /// to keep it as readable as possible. For example, Revisions that 
+    /// include the word "local" are treated as a special case and will 
+    /// leave off the "r" rev prefix.
+    /// 
+    /// Examples:
+    // Some Examples:
+    // App_DATE_v1_0_r12345
+    // App_r12345
+    // App_DATE_r12345
+    // App_v1_1_localbuild
     /// 
     /// This labeling will be applied to all apps in <see cref="SourceDir"/>.
     /// </summary>
     public class LabelBuild : Microsoft.Build.Utilities.Task
     {
-        [Required]
-        public string Revision { get; set; }
-
         [Required]
         public string SourceDir { get; set; }
 
@@ -34,12 +40,15 @@ namespace SG.MSBuild.Tasks
 
         public int Minor { get; set; }
 
+        public string Revision { get; set; }
+
         public bool IncludeDate { get; set; }
 
         public LabelBuild()
         {
             Major = -1;
             Minor = -1;
+            Revision = "";
         }
 
         public override bool Execute()
@@ -50,10 +59,6 @@ namespace SG.MSBuild.Tasks
             string versionPart = string.Join("_", versionParts);
 
             // This keeps our revision readable if we don't use major/minor
-            // Some Examples:
-            // DATE_v1_0_r12345
-            // r12345
-            // DATE_r12345
             string vSeparator = versionParts.Count > 1 ? "v" : "";
             AddVersionInformationToOutputs("{0}{1}{2}",
                 todayString, vSeparator, versionPart);
@@ -78,7 +83,13 @@ namespace SG.MSBuild.Tasks
             {
                 result.Add(Minor.ToString());
             }
-            result.Add(string.Format("r{0}", Revision));
+
+            if (!string.IsNullOrEmpty(Revision))
+            {
+                string rPrefix = Revision.ToLower().Contains("local") ? "" : "r";
+                result.Add(string.Format("{0}{1}", rPrefix, Revision));    
+            }
+            
             return result;
         }
 
@@ -110,10 +121,7 @@ namespace SG.MSBuild.Tasks
         private bool CanLabel(FileInfo f)
         {
             return Platform.IsMobileExtension(f.Extension);
-                // Has not been versioned previously (only version freshly built apps)
                 
         }
-
-        private const string LocalBuild = "localbuild";
     }
 }
