@@ -1,12 +1,16 @@
-﻿using Microsoft.Build.Framework;
-using System;
-//-----------------------------------------------------------------
-//  Copyright © 2013 Schell Games, LLC. All Rights Reserved. 
+﻿//-----------------------------------------------------------------
+//  Copyright © 2013-16 Schell Games, LLC. All Rights Reserved. 
 //
 //  Author: Eric S. Policaro
 //  Date:   10/31/2013
 //-----------------------------------------------------------------
+
+using System;
+using System.Linq;
+using System.Collections.Generic;
 using System.IO;
+
+using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
 {
@@ -21,74 +25,93 @@ namespace SG.MSBuild.Tasks
     public class LabelBuild : Microsoft.Build.Utilities.Task
     {
         [Required]
-        public int Major { get; set; }
-
-        [Required]
-        public int Minor { get; set; }
-
-        [Required]
         public string Revision { get; set; }
 
         [Required]
         public string SourceDir { get; set; }
 
+        public int Major { get; set; }
+
+        public int Minor { get; set; }
+
         public bool IncludeDate { get; set; }
 
-        private string Today
+        public LabelBuild()
         {
-            get
-            {
-                return DateTime.Now.ToString("yyyy-MM-dd");
-            }
+            Major = -1;
+            Minor = -1;
         }
 
         public override bool Execute()
         {
             string todayString = IncludeDate ? (Today + "_") : "";
-            string label;
-            if (Revision == LocalBuild)
-            {
-                label = todayString + Revision;
-            }
-            else if ((Major == -1) && (Minor == -1)) // don't use major/minor strings if set to -1
-            {
-                label = string.Format("{0}r{1}", todayString, Revision);
-            }
-            else
-            {
-                label = string.Format("{0}v{1}_{2}_r{3}", todayString, Major, Minor, Revision);
-            }
+            
+            var versionParts = BuildVersion();
+            string versionPart = string.Join("_", versionParts);
 
-            AddVersionInformationToOutputs(label);
+            // This keeps our revision readable if we don't use major/minor
+            // Some Examples:
+            // DATE_v1_0_r12345
+            // r12345
+            // DATE_r12345
+            string vSeparator = versionParts.Count > 1 ? "v" : "";
+            AddVersionInformationToOutputs("{0}{1}{2}",
+                todayString, vSeparator, versionPart);
+
             return true;
         }
 
-        private void AddVersionInformationToOutputs(string label)
+        private string Today
+        {
+            get { return DateTime.Now.ToString("yyyy-MM-dd"); }
+        }
+
+        private List<string> BuildVersion()
+        {
+            var result = new List<string>();
+            if (Major >= 0)
+            {
+                result.Add(Major.ToString());
+            }
+
+            if (Minor >= 0)
+            {
+                result.Add(Minor.ToString());
+            }
+            result.Add(string.Format("r{0}", Revision));
+            return result;
+        }
+
+        private void AddVersionInformationToOutputs(string label, params object[] args)
         {
             var dir = new DirectoryInfo(SourceDir);
-            foreach (FileInfo f in dir.GetFiles())
+            foreach (FileInfo f in dir.GetFiles().Where(CanLabel))
             {
-                if (Platform.IsMobileExtension(f.Extension) &&
-                    !f.Name.Contains("_v") &&
-                    f.DirectoryName != null)
-                {
-                    string newName = string.Format("{0}_{1}{2}",
+                string newName = string.Format("{0}_{1}{2}",
                         f.Name.Replace(f.Extension, string.Empty),
-                        label,
+                        string.Format(label, args),
                         f.Extension);
 
-                    Log.LogMessage(MessageImportance.High, "[Label] {0} -> {1}", f.Name, newName);
+                if(f.DirectoryName != null)
                     newName = Path.Combine(f.DirectoryName, newName);
-                    if (!File.Exists(newName))
-                    {
-                        File.Move(f.FullName, newName);
-                    }
-                    else
-                    {
-                        Log.LogMessage("Already labeled: {0}", newName);
-                    }
+
+                Log.LogMessage(MessageImportance.High, "[Label] {0} -> {1}", f.Name, newName);
+                if (!File.Exists(newName))
+                {
+                    File.Move(f.FullName, newName);
+                }
+                else
+                {
+                    Log.LogMessage("Already labeled: {0}", newName);
                 }
             }
+        }
+
+        private bool CanLabel(FileInfo f)
+        {
+            return Platform.IsMobileExtension(f.Extension);
+                // Has not been versioned previously (only version freshly built apps)
+                
         }
 
         private const string LocalBuild = "localbuild";
