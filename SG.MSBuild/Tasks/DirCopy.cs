@@ -10,7 +10,6 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 
 using Microsoft.Build.Framework;
 
@@ -36,6 +35,10 @@ namespace SG.MSBuild.Tasks
             if (Directory.Exists(DestinationFolder) && RemoveDestination)
             {
                 Log.LogMessage("[DirCopy] Removing destination folder: {0}", DestinationFolder);
+
+                // Files under perforce control will be copied with their readonly
+                // flags set, which will prevent us from cleaning up the directory.
+                DirUtil.ClearReadonlyFlags(new DirectoryInfo(DestinationFolder));
                 Directory.Delete(DestinationFolder, true);
             }
 

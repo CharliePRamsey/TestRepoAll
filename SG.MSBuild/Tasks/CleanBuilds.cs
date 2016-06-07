@@ -42,9 +42,9 @@ namespace SG.MSBuild.Tasks
                 try
                 {
                     TimeSpan elapsedTime = DateTime.Now - subDir.CreationTime;
-
                     if (elapsedTime.TotalDays > DaysToKeepBuilds)
                     {
+                        DirUtil.ClearReadonlyFlags(subDir);
                         subDir.Delete(true);
                         Log.LogMessage("[Clean Build] Cleaning: {0}", subDir.FullName);
                         count++;
