@@ -53,10 +53,9 @@ namespace SG.MSBuild.Tasks
 
         public override bool Execute()
         {
-            string todayString = IncludeDate ? (Today + "_") : "";
-            
             var versionParts = BuildVersion();
             string versionPart = string.Join("_", versionParts);
+            string todayString = GetDateString(versionPart);
 
             // This keeps our revision readable if we don't use major/minor
             string vSeparator = versionParts.Count > 1 ? "v" : "";
@@ -64,6 +63,21 @@ namespace SG.MSBuild.Tasks
                 todayString, vSeparator, versionPart);
 
             return true;
+        }
+
+        private string GetDateString(string versionPart)
+        {
+            string result = "";
+            if (IncludeDate)
+            {
+                result = Today;
+                if (!string.IsNullOrEmpty(versionPart))
+                {
+                    result += "_";
+                }
+            }
+
+            return result;
         }
 
         private string Today
@@ -87,7 +101,7 @@ namespace SG.MSBuild.Tasks
             if (!string.IsNullOrEmpty(Revision))
             {
                 string rPrefix = Revision.ToLower().Contains("local") ? "" : "r";
-                result.Add(string.Format("{0}{1}", rPrefix, Revision));    
+                result.Add(string.Format("{0}{1}", rPrefix, Revision));
             }
             
             return result;
@@ -98,9 +112,11 @@ namespace SG.MSBuild.Tasks
             var dir = new DirectoryInfo(SourceDir);
             foreach (FileInfo f in dir.GetFiles().Where(CanLabel))
             {
-                string newName = string.Format("{0}_{1}{2}",
+                string versionString = string.Format(label, args);
+                string newName = string.Format("{0}{1}{2}{3}",
                         f.Name.Replace(f.Extension, string.Empty),
-                        string.Format(label, args),
+                        versionString.Length > 0 ? "_" : "",
+                        versionString,
                         f.Extension);
 
                 if(f.DirectoryName != null)
