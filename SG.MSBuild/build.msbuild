@@ -141,7 +141,6 @@
       
         <!-- TODO: Uncomment to label mobile builds (ipa/apk)
         <LabelBuild
-            IpaName="$(IpaName)"
             Major="$(Major)"
             Minor="$(Minor)"
             IncludeDate="true"
@@ -153,18 +152,19 @@
     <Target Name="iOS-Packaging" Condition="'$(Platform)'=='iOS'">
         <Xcodearchive
             XcodeFolder="$(XcodeFolder)"
-			ArchiveDir="$(BuildOutput)"
-			ArchiveName="$(Product)"
-			XcodeConfig="Enterprise"
-			CodeSignIdentity="$(CodeSign)"
+            ArchiveDir="$(BuildOutput)"
+            ArchiveName="$(Product)"
+            XcodeConfig="Release"
+            CodeSignIdentity="$(CodeSign)"
             Profile="$(Profile)" />
 
         <PackIpa
+            IpaName="$(IpaName)"
             XcodeFolder="$(XcodeFolder)"
             OutputDir="$(BuildOutput)"
-			ArchiveDir="$(BuildOutput)"
+            ArchiveDir="$(BuildOutput)"
             ArchiveName="$(Product)"
-			OptionsPlist="$(MSBuildThisFileDirectory)SchellBuild/exportOptions.plist"/>
+            OptionsPlist="$(MSBuildThisFileDirectory)SchellBuild/exportOptions.plist"/>
     </Target>
 
     <!-- Call this target separately to do a deploy upload for a mobile build -->
