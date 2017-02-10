@@ -64,6 +64,7 @@
              or a project-specific profile is needed. Obviously, if you
              aren't using enterprise deployment, change as needed.
         -->
+		<IpaName>$(Product)</IpaName>
         <XcodeFolder>$(BuildOutput)/$(Product)</XcodeFolder>
         <XcodeApp>$(Product)</XcodeApp>
         <CodeSign>iPhone Distribution: Schell Games LLC</CodeSign>
@@ -140,6 +141,7 @@
       
         <!-- TODO: Uncomment to label mobile builds (ipa/apk)
         <LabelBuild
+            IpaName="$(IpaName)"
             Major="$(Major)"
             Minor="$(Minor)"
             IncludeDate="true"
@@ -149,16 +151,20 @@
     </Target>
 
     <Target Name="iOS-Packaging" Condition="'$(Platform)'=='iOS'">
-        <Xcodebuild
+        <Xcodearchive
             XcodeFolder="$(XcodeFolder)"
-            CodeSignIdentity="$(CodeSign)"
+			ArchiveDir="$(BuildOutput)"
+			ArchiveName="$(Product)"
+			XcodeConfig="Enterprise"
+			CodeSignIdentity="$(CodeSign)"
             Profile="$(Profile)" />
 
         <PackIpa
             XcodeFolder="$(XcodeFolder)"
             OutputDir="$(BuildOutput)"
-            AppName="$(XcodeApp)"
-            IpaName="$(Product)" />
+			ArchiveDir="$(BuildOutput)"
+            ArchiveName="$(Product)"
+			OptionsPlist="$(MSBuildThisFileDirectory)SchellBuild/exportOptions.plist"/>
     </Target>
 
     <!-- Call this target separately to do a deploy upload for a mobile build -->

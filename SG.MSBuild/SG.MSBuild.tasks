@@ -2,6 +2,7 @@
   <UsingTask TaskName="UnityBuild" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="LabelBuild" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="PackIpa" AssemblyFile="SG.MSBuild.dll" />
+  <UsingTask TaskName="Xcodearchive" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="Xcodebuild" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="DeployUpload" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="PerforceRevision" AssemblyFile="SG.MSBuild.dll" />

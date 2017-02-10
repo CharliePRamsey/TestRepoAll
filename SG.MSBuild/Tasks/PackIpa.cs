@@ -7,12 +7,15 @@
 
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
 {
     public class PackIpa : Microsoft.Build.Utilities.Task
     {
+        private readonly string DEFAULT_OPTIONS_PLIST = "exportOptions.plist";
+
         [Required]
         public string XcodeFolder { get; set; }
 
@@ -20,10 +23,15 @@ namespace SG.MSBuild.Tasks
         public string OutputDir { get; set; }
 
         [Required]
-        public string AppName { get; set; }
+        public string ArchiveDir { get; set; }
+
+        [Required]
+        public string ArchiveName { get; set; }
 
         [Required]
         public string IpaName { get; set; }
+
+        public string OptionsPlist { get; set; }
 
         public override bool Execute()
         {
@@ -33,7 +41,13 @@ namespace SG.MSBuild.Tasks
                 return true;
             }
 
-            Log.LogMessage("[Pack Ipa] Packing Ipa...");
+            // Default is that 'Options.plist' file was copied to dll output folder
+            if (string.IsNullOrEmpty(OptionsPlist))
+            {
+                OptionsPlist = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), DEFAULT_OPTIONS_PLIST);
+            }
+
+            Log.LogMessage("[Pack Ipa] Exporting Archive...");
             var proc = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -43,12 +57,12 @@ namespace SG.MSBuild.Tasks
                     RedirectStandardError = true,
                     CreateNoWindow = true,
                     WorkingDirectory = Path.GetFullPath(XcodeFolder),
-                    FileName = "xcrun",
+                    FileName = "xcodebuild",
                     Arguments = string.Format(
-                        "-sdk iphoneos PackageApplication -v \"build/Release-iphoneos/{0}\" -out \"{1}/{2}\"",
-                        AppName + ".app", 
+                        "-exportArchive -archivePath \"{0}\" -exportPath \"{1}/\" -exportOptionsPlist \"{2}\"",
+                        Path.Combine(Path.GetFullPath(ArchiveDir), ArchiveName + ".xcarchive"),
                         Path.GetFullPath(OutputDir),
-                        IpaName + ".ipa"
+                        Path.GetFullPath(OptionsPlist)
                     )
                 }
             };
@@ -67,10 +81,23 @@ namespace SG.MSBuild.Tasks
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
             proc.WaitForExit();
+            
+            RelabelIpa();
 
             Log.LogMessage(MessageImportance.High, "[Pack Ipa] Process complete {0}", 
                 proc.ExitCode);
             return proc.ExitCode == 0;
-        } 
+        }
+
+        private void RelabelIpa()
+        {
+            DirectoryInfo dir = new DirectoryInfo(Path.GetFullPath(OutputDir));
+            foreach (FileInfo f in dir.GetFiles("Unity-iPhone.ipa"))
+            {
+                string newName = Path.Combine(f.DirectoryName, string.Format("{0}{1}", IpaName, f.Extension));
+                Log.LogMessage(MessageImportance.High, "[Pack Ipa] Relabeling {0} -> {1}", f.FullName, newName);
+                File.Move(f.FullName, newName);
+            }
+        }
     }
 }

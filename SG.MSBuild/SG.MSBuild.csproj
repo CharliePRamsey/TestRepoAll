@@ -58,6 +58,7 @@
     <Compile Include="Tasks\DeployUpload.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
+    <Compile Include="Tasks\Xcodearchive.cs" />
     <Compile Include="Tasks\Xcodebuild.cs" />
     <Compile Include="Tasks\UnityBuild.cs" />
     <Compile Include="Unity\SystemDirectory.cs" />
@@ -72,6 +73,9 @@
     <None Include="build.msbuild">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       <SubType>Designer</SubType>
+    </None>
+    <None Include="exportOptions.plist">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Include="SG.MSBuild.tasks">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
