@@ -40,9 +40,13 @@ namespace SG.MSBuild.Tasks
 
         public string UnityOverride { get; set; }
 
+        public string ScriptingBackend { get; set; }
+
+        public bool RemoveNoGraphicsFlag { get; set; }
+
         public override bool Execute()
         {
-            if(!UnityProject.IsProject(UnityProjectPath))
+            if (!UnityProject.IsProject(UnityProjectPath))
             {
                 Log.LogError("[UnityBuild] '{0}' path is not a Unity project", UnityProjectPath);
                 return false;
@@ -62,14 +66,14 @@ namespace SG.MSBuild.Tasks
 
                 try
                 {
-                    unityProcess.OutputDataReceived += (sender, args) => 
+                    unityProcess.OutputDataReceived += (sender, args) =>
                     {
-                        if(!string.IsNullOrEmpty(args.Data))
+                        if (!string.IsNullOrEmpty(args.Data))
                             Log.LogMessage(MessageImportance.High, "{0}", args.Data);
                     };
                     unityProcess.ErrorDataReceived += (sender, args) =>
                     {
-                        if(!string.IsNullOrEmpty(args.Data))
+                        if (!string.IsNullOrEmpty(args.Data))
                             Log.LogWarning(args.Data);
                     };
 
@@ -97,14 +101,20 @@ namespace SG.MSBuild.Tasks
             Log.LogMessage("Getting Args");
             string outputArg = !string.IsNullOrEmpty(OutputDirectory)
                 ? "-outputDir " + OutputDirectory : "";
+
+            string scriptingArg = string.Format("-{0}",
+                string.IsNullOrEmpty(ScriptingBackend) ? "mono" : ScriptingBackend.ToLower());
+
             return string.Format(
-                @"-projectPath  ""{0}"" -executeMethod {1} -quit -batchmode -nographics -buildTarget {2} {3} {4} {5} -logFile",
+                @"-projectPath  ""{0}"" -executeMethod {1} -quit -batchmode {7} -buildTarget {2} {3} {4} {5} {6} -logFile",
                 projectInfo.FullName,
                 Method,
                 Platform.ToLower(),
                 IsConfigDebug() ? "-debug" : string.Empty,
                 outputArg,
-                Args
+                scriptingArg,
+                Args,
+                RemoveNoGraphicsFlag ? "" : "-nographics"
             );
         }
 

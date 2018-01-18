@@ -8,7 +8,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SG.MSBuild.Unity
+namespace SG.MSBuild
 {
     public static class SystemDirectory
     {

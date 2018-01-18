@@ -61,13 +61,15 @@
     <Compile Include="Tasks\Xcodearchive.cs" />
     <Compile Include="Tasks\Xcodebuild.cs" />
     <Compile Include="Tasks\UnityBuild.cs" />
-    <Compile Include="Unity\SystemDirectory.cs" />
+    <Compile Include="SystemDirectory.cs" />
     <Compile Include="Unity\UnityAppLocator.cs" />
     <Compile Include="Unity\UnityProject.cs" />
     <Compile Include="PerforceRevisionProvider.cs" />
     <Compile Include="PerforceInfo.cs" />
     <Compile Include="Tasks\PerforceRevision.cs" />
     <Compile Include="IRevisionProvider.cs" />
+    <Compile Include="Unreal\UnrealAppLocator.cs" />
+    <Compile Include="Unreal\UnrealBuild.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="build.msbuild">

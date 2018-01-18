@@ -27,6 +27,7 @@
         <UnityProject>ProjectFolder/UnityFolder</UnityProject>
         
         <!-- Platform/Config are defaults, change these when starting the build -->
+        <!-- win32, win64, osx, linux, linux64, ios, android, web, webstreamed, webgl, xboxone, ps4, psp2, wsaplayer, tizen, samsungtv -->
         <Platform>iOS</Platform>
         <Config>Debug</Config>
       

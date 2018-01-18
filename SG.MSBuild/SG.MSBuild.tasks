@@ -8,4 +8,5 @@
   <UsingTask TaskName="PerforceRevision" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="DirCopy" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="CleanBuilds" AssemblyFile="SG.MSBuild.dll" />
+  <UsingTask TaskName="UnrealBuild" AssemblyFile="SG.MSBuild.dll" />
 </Project>
