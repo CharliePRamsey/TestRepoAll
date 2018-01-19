@@ -6,7 +6,6 @@
 // Created: 01/18/2018 3:06 PM
 // ------------------------------------------------------------------------------
 
-using System;
 using System.Diagnostics;
 using System.IO;
 using Microsoft.Build.Framework;
@@ -21,159 +20,106 @@ namespace SG.MSBuild.Unreal
         [Required]
         public string UnrealProjectPath { get; set; }
 
-        private const string PATH_BUILD_TOOL = @"Binaries\DotNET\UnrealBuildTool.exe";
-        private const string PATH_UAT = @"Build\BatchFiles\RunUAT.bat";
+        [Required]
+        public string OutputPath { get; set; }
+
+        [Required]
+        public string Platform { get; set; }
+
+        [Required]
+        public string Config { get; set; }
+
+        public bool UseVersionStrict { get; set; }
+        
+        private const string PathUat = @"Build\BatchFiles\RunUAT.bat";
+        private const string EngineFolder = "Engine";
 
         public override bool Execute()
         {
-            Log.LogMessage("Locating...");
+            Log.LogMessage("Locating Unreal Version {0}...", RequiredVersion);
             string unrealPath = GetUnrealPath(RequiredVersion);
-            if (!string.IsNullOrEmpty(unrealPath))
+            if (string.IsNullOrEmpty(unrealPath))
+                return false;
+
+            string engineFolder = FindEngineFolder(unrealPath);
+            if (string.IsNullOrEmpty(engineFolder))
             {
-                string engineFolder = FindEngineFolder(unrealPath);
-                if (string.IsNullOrEmpty(engineFolder))
-                {
-                    Log.LogError("Error navigating Unreal engine installation.");
-                    return false;
-                }
-
-                string buildTool = Path.Combine(engineFolder, PATH_BUILD_TOOL);
-                Log.LogMessage("BUILD TOOL EXISTS: {0}", File.Exists(buildTool));
-                string runUAT = Path.Combine(engineFolder, PATH_UAT);
-                Log.LogMessage("UAT TOOL EXISTS: {0}", File.Exists(runUAT));
-                var file = new FileInfo(UnrealProjectPath);
-                var directory = file.Directory;
+                Log.LogError("Error navigating Unreal engine installation.");
+                return false;
+            }
                 
-                bool ok = true;
-                using (var step1 = new Process())
-                {
-                    step1.StartInfo = new ProcessStartInfo
-                    {
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                        FileName = buildTool,
-                        Arguments = GetBuildToolArgs(UnrealProjectPath)
-                    };
-
-                    try
-                    {
-                        step1.OutputDataReceived += (sender, args) =>
-                        {
-                            if (!string.IsNullOrEmpty(args.Data))
-                                Log.LogMessage(MessageImportance.High, "{0}", args.Data);
-                        };
-
-                        step1.ErrorDataReceived += (sender, args) =>
-                        {
-                            if (!string.IsNullOrEmpty(args.Data))
-                                Log.LogWarning(args.Data);
-                        };
-
-                        step1.Start();
-                        step1.BeginOutputReadLine();
-                        step1.BeginErrorReadLine();
-                        step1.WaitForExit();
-
-                        ok = step1.ExitCode == 0;
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.LogError("Exception while building, check the logs");
-                        Log.LogError(ex.Message);
-                        Log.LogError(ex.StackTrace);
-                    }
-                }
-
-                using (var step2 = new Process())
-                {
-                    string sln = Path.Combine(directory.FullName, Path.GetFileNameWithoutExtension(file.Name) + ".sln");
-                    step2.StartInfo = new ProcessStartInfo
-                    {
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                        FileName = "msbuild",
-                        Arguments = $"\"{sln}\" /t:build /p:Platform=Win64;verbosity=diagnostic"
-                    };
-
-                    step2.OutputDataReceived += (sender, args) =>
-                    {
-                        if (!string.IsNullOrEmpty(args.Data))
-                            Log.LogMessage(MessageImportance.High, "{0}", args.Data);
-                    };
-
-                    step2.ErrorDataReceived += (sender, args) =>
-                    {
-                        if (!string.IsNullOrEmpty(args.Data))
-                            Log.LogWarning(args.Data);
-                    };
-
-                    step2.Start();
-                    step2.BeginOutputReadLine();
-                    step2.BeginErrorReadLine();
-                    step2.WaitForExit();
-
-                    ok = step2.ExitCode == 0;
-                }
-
-                using (var step3 = new Process())
-                {
-                    step3.StartInfo = new ProcessStartInfo
-                    {
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                        FileName = runUAT,
-                        Arguments = GetUATArgs(UnrealProjectPath)
-                    };
-
-                    try
-                    {
-                        step3.OutputDataReceived += (sender, args) =>
-                        {
-                            if (!string.IsNullOrEmpty(args.Data))
-                                Log.LogMessage(MessageImportance.High, "{0}", args.Data);
-                        };
-
-                        step3.ErrorDataReceived += (sender, args) =>
-                        {
-                            if (!string.IsNullOrEmpty(args.Data))
-                                Log.LogWarning(args.Data);
-                        };
-
-                        step3.Start();
-                        step3.BeginOutputReadLine();
-                        step3.BeginErrorReadLine();
-                        step3.WaitForExit();
-
-                        ok = step3.ExitCode == 0;
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.LogError("Exception while building, check the logs");
-                        Log.LogError(ex.Message);
-                        Log.LogError(ex.StackTrace);
-                    }
-                }
-
-                return ok;
+            var file = new FileInfo(UnrealProjectPath);
+            var directory = file.Directory;
+            if (directory == null)
+            {
+                Log.LogError("The Unreal exe found it's way to the disk root and there's no way that's possible");
+                return false;
             }
 
-            return false;
+            // (ESP): Not sure if this is required or not. For now I'm going to leave it
+            // string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
+            // in until we do some testing in a project environment.
+            //            string buildTool = Path.Combine(engineFolder, PathBuildTool);
+            //            string buildToolArgs = GetBuildToolArgs(UnrealProjectPath);
+            //            using (var buildToolProcess = new LoggedProcess(buildTool, buildToolArgs)
+            //            {
+            //                OutputHandler = OnProcessOutput,
+            //                ErrorHandler = OnProcessError
+            //            })
+            //            {
+            //                if(!buildToolProcess.Start())
+            //                    return false;
+            //            }
+
+            string sln = Path.Combine(directory.FullName, Path.GetFileNameWithoutExtension(file.Name) + ".sln");
+            string slnArgs = $"\"{sln}\" /t:build /p:Platform={Platform};verbosity=diagnostic";
+            using (var msbuildProcess = new LoggedProcess("msbuild", slnArgs)
+            {
+                OutputHandler = OnProcessOutput,
+                ErrorHandler = OnProcessError
+            })
+            {
+                if(!msbuildProcess.Start())
+                    return false;
+            }
+                
+            string uat = Path.Combine(engineFolder, PathUat);
+            string uatArgs = GetUATArgs(UnrealProjectPath);
+            using (var uatProcess = new LoggedProcess(uat, uatArgs)
+            {
+                OutputHandler = OnProcessOutput,
+                ErrorHandler = OnProcessError
+            })
+            {
+                if(!uatProcess.Start())
+                    return false;
+            }
+
+            return true;
         }
 
+        private void OnProcessOutput(object sender, DataReceivedEventArgs a)
+        {
+            if (!string.IsNullOrEmpty(a.Data))
+                Log.LogMessage(MessageImportance.High, "{0}", a.Data);
+        }
+
+        private void OnProcessError(object sender, DataReceivedEventArgs a)
+        {
+            if (!string.IsNullOrEmpty(a.Data))
+                Log.LogWarning(a.Data);
+        }
+
+        // (ESP): Not sure if this is required or not. For now I'm going to leave it
+        // in until we do some testing in a project environment.
         private string GetBuildToolArgs(string projectPath)
         {
-            return $"-projectfiles -project=\"{projectPath}\" -game -rocket -progress";
+            return $"-projectfiles -project=\"{projectPath}\" -game -rocket";
         }
 
         private string GetUATArgs(string projectPath)
         {
-            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -platform=Win64 -clientconfig=Development -cook -allmaps -build -stage -pak -archive -archivedirectory=\"C:\\Builds\"";
+            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -platform={Platform} -clientconfig={Config} -cook -allmaps -build -stage -pak -archive -archivedirectory=\"{OutputPath}\"";
         }
 
         private string GetUnrealPath(string version)
@@ -181,7 +127,8 @@ namespace SG.MSBuild.Unreal
             string unrealPath;
             if(!UnrealAppLocator.TryFindVersion(version, out unrealPath))
             {
-                unrealPath = UnrealAppLocator.FindNewestVersion();
+                if(!UseVersionStrict)
+                    unrealPath = UnrealAppLocator.FindNewestVersion();
             }
 
             return unrealPath;
@@ -193,17 +140,15 @@ namespace SG.MSBuild.Unreal
             DirectoryInfo dir = editorFile.Directory;
             while (dir != null)
             {
-                if (dir.Name == "Engine")
+                if (dir.Name == EngineFolder)
                 {
                     return dir.FullName;
                 }
-                else
-                {
-                    dir = dir.Parent;
-                }
+
+                dir = dir.Parent;
             }
 
-            return "";
+            return string.Empty;
         }
     }
 }
