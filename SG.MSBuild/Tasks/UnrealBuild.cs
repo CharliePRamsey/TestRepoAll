@@ -6,27 +6,21 @@
 // Created: 01/18/2018 3:06 PM
 // ------------------------------------------------------------------------------
 
-using System.Diagnostics;
+using System;
 using System.IO;
 using Microsoft.Build.Framework;
+using SG.MSBuild.Unreal;
 
-namespace SG.MSBuild.Unreal
+namespace SG.MSBuild.Tasks
 {
-    public class UnrealBuild : Microsoft.Build.Utilities.Task
+    public class UnrealBuild : EngineTask
     {
-        [Required]
-        public string RequiredVersion { get; set; }
-
         [Required]
         public string UnrealProjectPath { get; set; }
 
         [Required]
         public string OutputPath { get; set; }
 
-        [Required]
-        public string Platform { get; set; }
-
-        [Required]
         public string Config { get; set; }
 
         public bool UseVersionStrict { get; set; }
@@ -36,6 +30,12 @@ namespace SG.MSBuild.Unreal
 
         public override bool Execute()
         {
+            if (Config.Equals("debug", StringComparison.CurrentCultureIgnoreCase))
+                Config = "Development";
+
+            if (Config.Equals("release", StringComparison.CurrentCultureIgnoreCase))
+                Config = "Shipping";
+
             Log.LogMessage("Locating Unreal Version {0}...", RequiredVersion);
             string unrealPath = GetUnrealPath(RequiredVersion);
             if (string.IsNullOrEmpty(unrealPath))
@@ -47,7 +47,7 @@ namespace SG.MSBuild.Unreal
                 Log.LogError("Error navigating Unreal engine installation.");
                 return false;
             }
-                
+
             var file = new FileInfo(UnrealProjectPath);
             var directory = file.Directory;
             if (directory == null)
@@ -79,10 +79,10 @@ namespace SG.MSBuild.Unreal
                 ErrorHandler = OnProcessError
             })
             {
-                if(!msbuildProcess.Start())
+                if (!msbuildProcess.Start())
                     return false;
             }
-                
+
             string uat = Path.Combine(engineFolder, PathUat);
             string uatArgs = GetUATArgs(UnrealProjectPath);
             using (var uatProcess = new LoggedProcess(uat, uatArgs)
@@ -91,23 +91,11 @@ namespace SG.MSBuild.Unreal
                 ErrorHandler = OnProcessError
             })
             {
-                if(!uatProcess.Start())
+                if (!uatProcess.Start())
                     return false;
             }
 
             return true;
-        }
-
-        private void OnProcessOutput(object sender, DataReceivedEventArgs a)
-        {
-            if (!string.IsNullOrEmpty(a.Data))
-                Log.LogMessage(MessageImportance.High, "{0}", a.Data);
-        }
-
-        private void OnProcessError(object sender, DataReceivedEventArgs a)
-        {
-            if (!string.IsNullOrEmpty(a.Data))
-                Log.LogWarning(a.Data);
         }
 
         // (ESP): Not sure if this is required or not. For now I'm going to leave it

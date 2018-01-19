@@ -57,6 +57,7 @@
     <Compile Include="Tasks\CleanBuilds.cs" />
     <Compile Include="Tasks\DirCopy.cs" />
     <Compile Include="Tasks\DeployUpload.cs" />
+    <Compile Include="Tasks\EngineTask.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
     <Compile Include="Tasks\Xcodearchive.cs" />
@@ -70,7 +71,7 @@
     <Compile Include="Tasks\PerforceRevision.cs" />
     <Compile Include="IRevisionProvider.cs" />
     <Compile Include="Unreal\UnrealAppLocator.cs" />
-    <Compile Include="Unreal\UnrealBuild.cs" />
+    <Compile Include="Tasks\UnrealBuild.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="build.msbuild">
