@@ -23,6 +23,8 @@ namespace SG.MSBuild.Tasks
 
         public string Config { get; set; }
 
+        public bool IsCodeBuild { get; set; }
+
         public bool UseVersionStrict { get; set; }
         
         private const string PathUat = @"Build\BatchFiles\RunUAT.bat";
@@ -55,24 +57,41 @@ namespace SG.MSBuild.Tasks
                 Log.LogError("The Unreal exe found it's way to the disk root and there's no way that's possible");
                 return false;
             }
+            
+            string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
+            string buildTool = Path.Combine(engineFolder, PathBuildTool);
+            // Engine Build
+            string buildToolArgs = GetEditorBuildArgs(file.FullName);
+            using (var buildToolProcess = new LoggedProcess(buildTool, buildToolArgs)
+            {
+                OutputHandler = OnProcessOutput,
+                ErrorHandler = OnProcessError
+            })
+            {
+                if (!buildToolProcess.Start())
+                {
+                    return false;
+                }
+            }
 
-            // (ESP): Not sure if this is required or not. For now I'm going to leave it
-            // string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
-            // in until we do some testing in a project environment.
-            //            string buildTool = Path.Combine(engineFolder, PathBuildTool);
-            //            string buildToolArgs = GetBuildToolArgs(UnrealProjectPath);
-            //            using (var buildToolProcess = new LoggedProcess(buildTool, buildToolArgs)
-            //            {
-            //                OutputHandler = OnProcessOutput,
-            //                ErrorHandler = OnProcessError
-            //            })
-            //            {
-            //                if(!buildToolProcess.Start())
-            //                    return false;
-            //            }
+            buildToolArgs = GetBuildToolArgs(file.FullName);
+            using (var buildToolProcess = new LoggedProcess(buildTool, buildToolArgs)
+            {
+                OutputHandler = OnProcessOutput,
+                ErrorHandler = OnProcessError
+            })
+            {
+                if (!buildToolProcess.Start())
+                {
+                    Log.LogError("Failed first generation");
+                    return false;
+                }
 
+            }
+
+            // Engine Code Build
             string sln = Path.Combine(directory.FullName, Path.GetFileNameWithoutExtension(file.Name) + ".sln");
-            string slnArgs = $"\"{sln}\" /t:build /p:Platform={Platform};verbosity=diagnostic";
+            string slnArgs = $"\"{sln}\" /t:build /p:Platform=Win64;verbosity=diagnostic";
             using (var msbuildProcess = new LoggedProcess("msbuild", slnArgs)
             {
                 OutputHandler = OnProcessOutput,
@@ -83,8 +102,11 @@ namespace SG.MSBuild.Tasks
                     return false;
             }
 
+            if (IsCodeBuild)
+                return true;
+
             string uat = Path.Combine(engineFolder, PathUat);
-            string uatArgs = GetUATArgs(UnrealProjectPath);
+            string uatArgs = GetUATArgs(file.FullName);
             using (var uatProcess = new LoggedProcess(uat, uatArgs)
             {
                 OutputHandler = OnProcessOutput,
@@ -97,17 +119,20 @@ namespace SG.MSBuild.Tasks
 
             return true;
         }
-
-        // (ESP): Not sure if this is required or not. For now I'm going to leave it
-        // in until we do some testing in a project environment.
+        
         private string GetBuildToolArgs(string projectPath)
         {
             return $"-projectfiles -project=\"{projectPath}\" -game -rocket";
         }
 
+        private string GetEditorBuildArgs(string projectPath)
+        {
+            return $"Unreal {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE";
+        }
+
         private string GetUATArgs(string projectPath)
         {
-            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -platform={Platform} -clientconfig={Config} -cook -allmaps -build -stage -pak -archive -archivedirectory=\"{OutputPath}\"";
+            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompilededitor -installed -cook -stage -pak -archive -archivedirectory=\"{OutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
         }
 
         private string GetUnrealPath(string version)
