@@ -127,7 +127,8 @@ namespace SG.MSBuild.Tasks
 
         private string GetEditorBuildArgs(string projectPath)
         {
-            return $"Unreal {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE";
+            string projectName = Path.GetFileNameWithoutExtension(projectPath);
+            return $"{projectName} {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE";
         }
 
         private string GetUATArgs(string projectPath)
