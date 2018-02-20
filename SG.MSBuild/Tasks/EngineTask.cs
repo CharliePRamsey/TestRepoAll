@@ -7,6 +7,7 @@
 // ------------------------------------------------------------------------------
 
 using System.Diagnostics;
+using System.IO;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 
@@ -14,11 +15,11 @@ namespace SG.MSBuild.Tasks
 {
     public abstract class EngineTask : Task
     {
-        [Required]
-        public string RequiredVersion { get; set; }
+        [Required] public string RequiredVersion { get; set; }
 
-        [Required]
-        public string Platform { get; set; }
+        [Required] public string Platform { get; set; }
+
+        public string EngineOverride { get; set; }
 
         protected void OnProcessOutput(object sender, DataReceivedEventArgs a)
         {
@@ -30,6 +31,11 @@ namespace SG.MSBuild.Tasks
         {
             if (!string.IsNullOrEmpty(a.Data))
                 Log.LogWarning(a.Data);
+        }
+
+        protected virtual bool HasValidOverride()
+        {
+            return !string.IsNullOrEmpty(EngineOverride) && File.Exists(EngineOverride);
         }
     }
 }

@@ -138,8 +138,13 @@ namespace SG.MSBuild.Tasks
 
         private string GetUnrealPath(string version)
         {
+            if(HasValidOverride())
+            {
+                return EngineOverride;
+            }
+
             string unrealPath;
-            if(!UnrealAppLocator.TryFindVersion(version, out unrealPath))
+            if (!UnrealAppLocator.TryFindVersion(version, out unrealPath))
             {
                 if(!UseVersionStrict)
                     unrealPath = UnrealAppLocator.FindNewestVersion();

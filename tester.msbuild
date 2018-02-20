@@ -16,17 +16,24 @@
 
     <Import Project="SG.MSBuild/bin/Debug/SG.MSBuild.tasks" />
 
-    <Target Name="Build" DependsOnTargets="PreBuild">
-        <WriteLinesToFile
-            File="test.txt"
-            Lines="Hello, it's me."
-            Overwrite="False"
-            Encoding="UTF-8" />
-    </Target>
+    <PropertyGroup>
+        <EngineVersion>4.19.0</EngineVersion>
 
-    <Target Name="PreBuild">
+        <Project>C:\_perforce\depot\Hatch\Prototypes\MagicLeap_Unreal_Examples 4.19\Unreal.uproject</Project>
+        <Platform>Seal</Platform>
+        <Config>Development</Config>
 
-        <MSBuild Projects="SchellBuild.sln" Targets="Rebuild" Properties="Configuration=Debug" />
+        <OutputPath>C:\Builds</OutputPath>
+    </PropertyGroup>
+
+    <Target Name="Build">
+        <UnrealBuild 
+            RequiredVersion="$(EngineVersion)"
+            UnrealProjectPath="$(Project)" 
+            OutputPath="$(OutputPath)"
+            Platform="$(Platform)"
+            Config="$(Config)"
+            />
     </Target>
 
 </Project>
