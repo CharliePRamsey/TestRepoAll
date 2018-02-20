@@ -140,6 +140,7 @@ namespace SG.MSBuild.Tasks
         {
             if(HasValidOverride())
             {
+                Log.LogMessage(MessageImportance.High, "Using override engine version: ", EngineOverride);
                 return EngineOverride;
             }
 
