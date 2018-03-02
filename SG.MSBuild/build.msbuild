@@ -18,7 +18,7 @@
 
     <PropertyGroup>
         <!-- TODO: Required Unity Version -->
-        <UnityVersion>5.3.1</UnityVersion>              
+        <UnityVersion>5.7.0</UnityVersion>              
       
         <!-- TODO: Project/Product Name -->
         <Product>ProductName</Product>

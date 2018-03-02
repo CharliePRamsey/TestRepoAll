@@ -7,6 +7,7 @@
 // ------------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 
 namespace SG.MSBuild
 {
@@ -37,7 +38,12 @@ namespace SG.MSBuild
         /// <returns><b>true</b> if the file is an Android or iOS app, <b>false</b> otherwise</returns>
         public static bool IsMobileExtension(string ext)
         {
-            return (ext == ".apk" || ext == ".ipa");
+            return ValidExtensions.Contains(ext);
         }
+
+        private static readonly HashSet<string> ValidExtensions = new HashSet<string>
+        {
+            ".apk", ".ipa", ".mpk"
+        };
     }    
 }

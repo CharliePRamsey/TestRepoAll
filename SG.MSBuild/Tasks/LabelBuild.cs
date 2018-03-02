@@ -80,10 +80,7 @@ namespace SG.MSBuild.Tasks
             return result;
         }
 
-        private string Today
-        {
-            get { return DateTime.Now.ToString("yyyy-MM-dd"); }
-        }
+        private string Today => DateTime.Now.ToString("yyyy-MM-dd");
 
         private List<string> BuildVersion()
         {
@@ -101,9 +98,9 @@ namespace SG.MSBuild.Tasks
             if (!string.IsNullOrEmpty(Revision))
             {
                 string rPrefix = Revision.ToLower().Contains("local") ? "" : "r";
-                result.Add(string.Format("{0}{1}", rPrefix, Revision));
+                result.Add($"{rPrefix}{Revision}");
             }
-            
+
             return result;
         }
 
@@ -137,7 +134,6 @@ namespace SG.MSBuild.Tasks
         private bool CanLabel(FileInfo f)
         {
             return Platform.IsMobileExtension(f.Extension);
-                
         }
     }
 }
