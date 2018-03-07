@@ -44,6 +44,9 @@ namespace SG.MSBuild.Tasks
 
         public bool IncludeDate { get; set; }
 
+        [Output]
+        public string Label { get; set; }
+
         public LabelBuild()
         {
             Major = -1;
@@ -119,6 +122,7 @@ namespace SG.MSBuild.Tasks
                 if(f.DirectoryName != null)
                     newName = Path.Combine(f.DirectoryName, newName);
 
+                Label = newName;
                 Log.LogMessage(MessageImportance.High, "[Label] {0} -> {1}", f.Name, newName);
                 if (!File.Exists(newName))
                 {

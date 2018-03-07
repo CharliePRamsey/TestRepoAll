@@ -133,7 +133,9 @@ namespace SG.MSBuild.Tasks
 
         private string GetUATArgs(string projectPath)
         {
-            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompilededitor -installed -cook -stage -pak -archive -archivedirectory=\"{OutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
+            string fullOutputPath = Path.GetFullPath(OutputPath);
+            Log.LogMessage(MessageImportance.High, fullOutputPath);
+            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompilededitor -installed -cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
         }
 
         private string GetUnrealPath(string version)
