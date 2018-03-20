@@ -55,8 +55,10 @@
     <Compile Include="Platform.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Tasks\CleanBuilds.cs" />
+    <Compile Include="Tasks\TodaysDate.cs" />
     <Compile Include="Tasks\DirCopy.cs" />
     <Compile Include="Tasks\DeployUpload.cs" />
+    <Compile Include="Tasks\IniEdit.cs" />
     <Compile Include="Tasks\EngineTask.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
@@ -70,6 +72,7 @@
     <Compile Include="PerforceInfo.cs" />
     <Compile Include="Tasks\PerforceRevision.cs" />
     <Compile Include="IRevisionProvider.cs" />
+    <Compile Include="IniUtil.cs" />
     <Compile Include="Unreal\UnrealAppLocator.cs" />
     <Compile Include="Tasks\UnrealBuild.cs" />
     <Compile Include="Unreal\MLBatchUpdate.cs" />

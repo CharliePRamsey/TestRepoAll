@@ -83,7 +83,7 @@ namespace SG.MSBuild.Tasks
             return result;
         }
 
-        private string Today => DateTime.Now.ToString("yyyy-MM-dd");
+        private string Today => DateTime.Now.ToString(TodaysDate.StandardFormat);
 
         private List<string> BuildVersion()
         {
