@@ -47,7 +47,13 @@ namespace SG.MSBuild.Tasks
                 OptionsPlist = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), DEFAULT_OPTIONS_PLIST);
             }
 
-            Log.LogMessage("[Pack Ipa] Exporting Archive...");
+            string arguments = string.Format(
+                        "-exportArchive -archivePath \"{0}\" -exportPath \"{1}/\" -exportOptionsPlist \"{2}\" -allowProvisioningUpdates",
+                        Path.Combine(Path.GetFullPath(ArchiveDir), ArchiveName + ".xcarchive"),
+                        Path.GetFullPath(OutputDir),
+                        Path.GetFullPath(OptionsPlist));
+
+            Log.LogMessage("[Pack Ipa] Exporting Archive with arguments: '{0}'", arguments);
             var proc = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -58,12 +64,7 @@ namespace SG.MSBuild.Tasks
                     CreateNoWindow = true,
                     WorkingDirectory = Path.GetFullPath(XcodeFolder),
                     FileName = "xcodebuild",
-                    Arguments = string.Format(
-                        "-exportArchive -archivePath \"{0}\" -exportPath \"{1}/\" -exportOptionsPlist \"{2}\"",
-                        Path.Combine(Path.GetFullPath(ArchiveDir), ArchiveName + ".xcarchive"),
-                        Path.GetFullPath(OutputDir),
-                        Path.GetFullPath(OptionsPlist)
-                    )
+                    Arguments = arguments
                 }
             };
             proc.OutputDataReceived += (sender, args) => 

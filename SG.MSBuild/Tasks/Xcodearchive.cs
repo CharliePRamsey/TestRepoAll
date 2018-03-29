@@ -7,6 +7,7 @@
 
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
@@ -25,10 +26,8 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string XcodeConfig { get; set; }
 
-        [Required]
         public string CodeSignIdentity { get; set; }
 
-        [Required]
         public string Profile { get; set; }
 
         public override bool Execute()
@@ -39,7 +38,16 @@ namespace SG.MSBuild.Tasks
                 return true;
             }
 
-            Log.LogMessage("[Xcodearchive] Archiving Xcode project...");
+            StringBuilder arguments = new StringBuilder("archive -scheme Unity-iPhone");
+            arguments.AppendFormat(" -archivePath \"{0}\"", Path.Combine(Path.GetFullPath(ArchiveDir), ArchiveName+".xcarchive"));
+            arguments.AppendFormat(" -configuration {0}", XcodeConfig);
+            if (!string.IsNullOrEmpty(CodeSignIdentity))
+                arguments.AppendFormat(" CODE_SIGN_IDENTITY=\"{0}\"", CodeSignIdentity);
+            if (!string.IsNullOrEmpty(Profile))
+                arguments.AppendFormat(" PROVISIONING_PROFILE={0}", Profile);
+            arguments.AppendFormat(" -allowProvisioningUpdates");
+
+            Log.LogMessage("[Xcodearchive] Archiving Xcode project with arguments:'{0}'", arguments.ToString());
             var proc = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -50,13 +58,7 @@ namespace SG.MSBuild.Tasks
                     CreateNoWindow = true,
                     WorkingDirectory = Path.GetFullPath(XcodeFolder),
                     FileName = "xcodebuild",
-                    Arguments = string.Format(
-                        "archive -scheme Unity-iPhone -archivePath \"{0}\" -configuration {1} CODE_SIGN_IDENTITY=\"{2}\" PROVISIONING_PROFILE={3}",
-                        Path.Combine(Path.GetFullPath(ArchiveDir), ArchiveName+".xcarchive"),
-                        XcodeConfig,
-                        CodeSignIdentity,
-                        Profile
-                    )
+                    Arguments = arguments.ToString()
                 }
             };
 

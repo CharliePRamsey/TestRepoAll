@@ -7,6 +7,7 @@
 
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
@@ -16,10 +17,8 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string XcodeFolder { get; set; }
 
-        [Required]
         public string CodeSignIdentity { get; set; }
 
-        [Required]
         public string Profile { get; set; }
 
         public override bool Execute()
@@ -30,7 +29,17 @@ namespace SG.MSBuild.Tasks
                 return true;
             }
 
-            Log.LogMessage("[Xcodebuild] Build Xcode project...");
+            Log.LogMessage("[Xcodebuild] Building Xcode project...");
+            StringBuilder arguments = new StringBuilder();
+            // with the shift to automatic signing, these command line arguments
+            // are becoming obsolete
+            if (!string.IsNullOrEmpty(CodeSignIdentity))
+                arguments.AppendFormat("CODE_SIGN_IDENTITY=\"{0}\" ", CodeSignIdentity);
+            if (!string.IsNullOrEmpty(Profile))
+                arguments.AppendFormat("PROVISIONING_PROFILE={0}  ", Profile);
+            if (arguments.Length > 0)
+                arguments.Append("CODE_SIGN_RESOURCE_RULES_PATH=\"\\$(SDKROOT)/ResourceRules.plist\"");
+            Log.LogMessage("[Xcodebuild] Arguments:'{0}'", arguments.ToString());
             var proc = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -41,11 +50,7 @@ namespace SG.MSBuild.Tasks
                     CreateNoWindow = true,
                     WorkingDirectory = Path.GetFullPath(XcodeFolder),
                     FileName = "xcodebuild",
-                    Arguments = string.Format(
-                        "CODE_SIGN_IDENTITY=\"{0}\" PROVISIONING_PROFILE={1} CODE_SIGN_RESOURCE_RULES_PATH=\"\\$(SDKROOT)/ResourceRules.plist\"",
-                        CodeSignIdentity, 
-                        Profile
-                    )
+                    Arguments = arguments.ToString()
                 }
             };
 
