@@ -25,6 +25,8 @@ namespace SG.MSBuild.Tasks
 
         public bool IsCodeBuild { get; set; }
 
+        public bool TryPackageProcess { get; set; }
+
         public bool UseVersionStrict { get; set; }
         
         private const string PathUat = @"Build\BatchFiles\RunUAT.bat";
@@ -56,6 +58,11 @@ namespace SG.MSBuild.Tasks
             {
                 Log.LogError("The Unreal exe found it's way to the disk root and there's no way that's possible");
                 return false;
+            }
+            
+            if (TryPackageProcess)
+            {
+                return PackageBuildProcess(engineFolder, file);
             }
             
             string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
@@ -105,8 +112,15 @@ namespace SG.MSBuild.Tasks
             if (IsCodeBuild)
                 return true;
 
+            PackageBuildProcess(engineFolder, file);
+
+            return true;
+        }
+
+        private bool PackageBuildProcess(string engineFolder, FileInfo projectFile)
+        {
             string uat = Path.Combine(engineFolder, PathUat);
-            string uatArgs = GetUATArgs(file.FullName);
+            string uatArgs = GetUATArgs(projectFile.FullName);
             using (var uatProcess = new LoggedProcess(uat, uatArgs)
             {
                 OutputHandler = OnProcessOutput,
@@ -135,7 +149,7 @@ namespace SG.MSBuild.Tasks
         {
             string fullOutputPath = Path.GetFullPath(OutputPath);
             Log.LogMessage(MessageImportance.High, fullOutputPath);
-            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompilededitor -installed -cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
+            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompileeditor -cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
         }
 
         private string GetUnrealPath(string version)

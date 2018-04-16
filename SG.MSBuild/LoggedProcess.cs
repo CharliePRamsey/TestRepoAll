@@ -52,7 +52,7 @@ namespace SG.MSBuild
             {
                 if (_output != null)
                 {
-                    _process.ErrorDataReceived -= _output;
+                    _process.OutputDataReceived -= _output;
                 }
 
                 _process.OutputDataReceived += value;
