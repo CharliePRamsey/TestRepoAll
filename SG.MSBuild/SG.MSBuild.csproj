@@ -48,6 +48,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BuildException.cs" />
     <Compile Include="Configuration.cs" />
     <Compile Include="DirUtil.cs" />
     <Compile Include="LoggedProcess.cs" />
@@ -62,6 +63,7 @@
     <Compile Include="Tasks\EngineTask.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
+    <Compile Include="Unreal\UnrealBuildType.cs" />
     <Compile Include="Tasks\Xcodearchive.cs" />
     <Compile Include="Tasks\Xcodebuild.cs" />
     <Compile Include="Tasks\UnityBuild.cs" />

@@ -19,6 +19,12 @@ namespace SG.MSBuild.Tasks
 
         [Required] public string Platform { get; set; }
 
+        [Required] public string OutputPath { get; set; }
+
+        public string Config { get; set; }
+
+        public bool UseVersionStrict { get; set; }
+
         public string EngineOverride { get; set; }
 
         protected void OnProcessOutput(object sender, DataReceivedEventArgs a)

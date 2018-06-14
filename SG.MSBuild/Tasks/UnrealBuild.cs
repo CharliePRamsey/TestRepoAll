@@ -15,74 +15,110 @@ namespace SG.MSBuild.Tasks
 {
     public class UnrealBuild : EngineTask
     {
-        [Required]
-        public string UnrealProjectPath { get; set; }
+        [Required] public string UnrealProjectPath { get; set; }
 
-        [Required]
-        public string OutputPath { get; set; }
+        public string BuildType
+        {
+            get => _buildType.ToString();
+            set
+            {
+                _buildType = UnrealBuildType.PackageOnly;
+                if (!Enum.TryParse(value, true, out _buildType))
+                {
+                    Log.LogWarning($"{value} is not a member of the UnrealBuildTypeEnum, using default (PackageOnly)");
+                }
+            }
+        }
 
-        public string Config { get; set; }
+        private UnrealBuildType _buildType;
 
-        public bool IsCodeBuild { get; set; }
-
-        public bool TryPackageProcess { get; set; }
-
-        public bool UseVersionStrict { get; set; }
-        
+        /// <summary>
+        /// Standard path from the engine folder to the Unreal Automation Tool
+        /// </summary>
         private const string PathUat = @"Build\BatchFiles\RunUAT.bat";
-        private const string EngineFolder = "Engine";
+
+        /// <summary>
+        /// Name of the folder containing compiled engine exes and libraries
+        /// </summary>
+        private const string EngineFolderName = "Engine";
 
         public override bool Execute()
+        {
+            TryTranslateConfigNameForUnreal();
+
+            Log.LogMessage("Locating Unreal Version {0}...", RequiredVersion);
+            string unrealExe = GetUnrealExePath(RequiredVersion);
+            if (string.IsNullOrEmpty(unrealExe))
+            {
+                Log.LogError($"Could not locate an Unreal engine installation with version: {RequiredVersion}");
+                return false;
+            }
+            
+            string engineFolder = FindEngineFolder(unrealExe);
+            if (string.IsNullOrEmpty(engineFolder))
+            {
+                Log.LogError("Error navigating Unreal Engine installation.");
+                return false;
+            }
+
+            var uprojectFile = new FileInfo(UnrealProjectPath);
+            DirectoryInfo uprojectDirectory = uprojectFile.Directory;
+            if (uprojectDirectory == null)
+            {
+                throw new BuildException("The project is located at the disk root and there's no way that's sane or possible");
+            }
+            
+            if (_buildType != UnrealBuildType.PackageOnly)
+            {
+                if (SetupEditorForCompilation(engineFolder, uprojectFile))
+                {
+                    if (EngineCodeBuildProcess(uprojectDirectory.FullName, uprojectFile.Name))
+                    {
+                        if (_buildType == UnrealBuildType.Code)
+                        {
+                            return true;
+                        }   
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return PackageBuildProcess(engineFolder, uprojectFile);
+        }
+
+        private void TryTranslateConfigNameForUnreal()
         {
             if (Config.Equals("debug", StringComparison.CurrentCultureIgnoreCase))
                 Config = "Development";
 
             if (Config.Equals("release", StringComparison.CurrentCultureIgnoreCase))
                 Config = "Shipping";
+        }
 
-            Log.LogMessage("Locating Unreal Version {0}...", RequiredVersion);
-            string unrealPath = GetUnrealPath(RequiredVersion);
-            if (string.IsNullOrEmpty(unrealPath))
-                return false;
-
-            string engineFolder = FindEngineFolder(unrealPath);
-            if (string.IsNullOrEmpty(engineFolder))
-            {
-                Log.LogError("Error navigating Unreal engine installation.");
-                return false;
-            }
-
-            var file = new FileInfo(UnrealProjectPath);
-            var directory = file.Directory;
-            if (directory == null)
-            {
-                Log.LogError("The Unreal exe found it's way to the disk root and there's no way that's possible");
-                return false;
-            }
-            
-            if (TryPackageProcess)
-            {
-                return PackageBuildProcess(engineFolder, file);
-            }
-            
+        private bool SetupEditorForCompilation(string engineFolder, FileInfo uprojectFile)
+        {
             string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
-            string buildTool = Path.Combine(engineFolder, PathBuildTool);
+            string ubtExe = Path.Combine(engineFolder, PathBuildTool);
+
             // Engine Build
-            string buildToolArgs = GetEditorBuildArgs(file.FullName);
-            using (var buildToolProcess = new LoggedProcess(buildTool, buildToolArgs)
+            string editorArgs = GetEditorBuildArgs(uprojectFile.FullName);
+            using (var editorBuild = new LoggedProcess(ubtExe, editorArgs)
             {
                 OutputHandler = OnProcessOutput,
                 ErrorHandler = OnProcessError
             })
             {
-                if (!buildToolProcess.Start())
+                if (!editorBuild.Start())
                 {
                     return false;
                 }
             }
 
-            buildToolArgs = GetBuildToolArgs(file.FullName);
-            using (var buildToolProcess = new LoggedProcess(buildTool, buildToolArgs)
+            string buildToolArgs = GetBuildToolArgs(uprojectFile.FullName);
+            using (var buildToolProcess = new LoggedProcess(ubtExe, buildToolArgs)
             {
                 OutputHandler = OnProcessOutput,
                 ErrorHandler = OnProcessError
@@ -93,11 +129,13 @@ namespace SG.MSBuild.Tasks
                     Log.LogError("Failed first generation");
                     return false;
                 }
-
             }
 
-            // Engine Code Build
-            string sln = Path.Combine(directory.FullName, Path.GetFileNameWithoutExtension(file.Name) + ".sln");
+            return true;
+        }
+        private bool EngineCodeBuildProcess(string engineFolder, string uprojectName)
+        {
+            string sln = Path.Combine(engineFolder, Path.GetFileNameWithoutExtension(uprojectName) + ".sln");
             string slnArgs = $"\"{sln}\" /t:build /p:Platform=Win64;verbosity=diagnostic";
             using (var msbuildProcess = new LoggedProcess("msbuild", slnArgs)
             {
@@ -105,16 +143,8 @@ namespace SG.MSBuild.Tasks
                 ErrorHandler = OnProcessError
             })
             {
-                if (!msbuildProcess.Start())
-                    return false;
+                return msbuildProcess.Start();
             }
-
-            if (IsCodeBuild)
-                return true;
-
-            PackageBuildProcess(engineFolder, file);
-
-            return true;
         }
 
         private bool PackageBuildProcess(string engineFolder, FileInfo projectFile)
@@ -152,7 +182,7 @@ namespace SG.MSBuild.Tasks
             return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompileeditor -cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
         }
 
-        private string GetUnrealPath(string version)
+        private string GetUnrealExePath(string version)
         {
             if(HasValidOverride())
             {
@@ -176,7 +206,7 @@ namespace SG.MSBuild.Tasks
             DirectoryInfo dir = editorFile.Directory;
             while (dir != null)
             {
-                if (dir.Name == EngineFolder)
+                if (dir.Name == EngineFolderName)
                 {
                     return dir.FullName;
                 }

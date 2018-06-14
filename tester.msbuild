@@ -22,6 +22,7 @@
         <Project>C:\_perforce\depot\Hatch\Prototypes\MagicLeap_Unreal_Examples 4.19\Unreal.uproject</Project>
         <Platform>Seal</Platform>
         <Config>Development</Config>
+        <BuildType>PackageOnly</BuildType>
 
         <OutputPath>C:\Builds</OutputPath>
     </PropertyGroup>
@@ -33,6 +34,7 @@
             OutputPath="$(OutputPath)"
             Platform="$(Platform)"
             Config="$(Config)"
+            BuildType="$(BuildType)"
             />
     </Target>
 
