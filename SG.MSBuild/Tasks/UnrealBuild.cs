@@ -44,7 +44,7 @@ namespace SG.MSBuild.Tasks
 
         public override bool Execute()
         {
-            TryTranslateConfigNameForUnreal();
+            Config = UnrealConfig.TranslateConfigForUnreal(Config);
 
             Log.LogMessage("Locating Unreal Version {0}...", RequiredVersion);
             string unrealExe = GetUnrealExePath(RequiredVersion);

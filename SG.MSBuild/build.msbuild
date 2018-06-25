@@ -40,6 +40,10 @@
         <!-- TODO: Uncomment for builds copied to polarity  
         <Polarity>\\Polarity\Projects\$(Product)\Builds</Polarity>
         -->
+      
+        <!-- TODO: Unreal Build Type (PackageOnly, Code, FullBuild) 
+        <BuildType>PackageOnly</BuildType>
+        -->
     </PropertyGroup>
 
     <!-- TODO: Uncomment for perforce projects (sub in real workspace name)
@@ -95,6 +99,17 @@
           Lines="$(Revision)"
           Overwrite="True"/>
         -->
+      
+      <!-- TODO: Unreal Builds
+        <UnrealBuild 
+            RequiredVersion="$(EngineVersion)"
+            UnrealProjectPath="$(Project)" 
+            OutputPath="$(OutputPath)"
+            Platform="$(Platform)"
+            Config="$(Config)"
+            EngineOverride="$(EnginePath)"
+            BuildType="$(BuildType)"/>
+      -->
 
         <!-- TODO: Update if not using the Build module
             The method/args here are used by the Framework Build module.

@@ -6,6 +6,7 @@
 // Created: 03/07/2018 4:43 PM
 // ------------------------------------------------------------------------------
 
+using System;
 using System.IO;
 using System.Linq;
 using Microsoft.Build.Framework;
@@ -19,6 +20,8 @@ namespace SG.MSBuild.Unreal
 
         [Required]
         public string ProductName { get; set; }
+
+	    public string Config { get; set; } = "Development";
         
         public string LabeledName { get; set; }
 
@@ -30,7 +33,12 @@ namespace SG.MSBuild.Unreal
 
         public override bool Execute()
         {
-            string p = Path.Combine(SourceDir, $"Install_{ProductName}.bat");
+	        Config = UnrealConfig.TranslateConfigForUnreal(Config);
+	        if (UnrealConfig.IsShippingConfig(Config))
+	        {
+		        ProductName = $"{ProductName}-Lumin-Shipping";
+	        }
+			
             string file = $"{ProductName}.mpk";
             if (string.IsNullOrEmpty(LabeledName))
             {
@@ -59,7 +67,9 @@ namespace SG.MSBuild.Unreal
                     Log.LogError("Provided mpk '{0}' does not exist", LabeledName);
                 }
             }
-            if (File.Exists(p))
+
+	        string batchPath = Path.Combine(SourceDir, $"Install_{ProductName}.bat");
+            if (File.Exists(batchPath))
             {
                 string bat = $@"@echo off
 setlocal
@@ -80,12 +90,13 @@ goto:eof
 @echo Things to try:
 @echo Check that the device (and only the device) is listed with ""%MLDB% devices"" from a command prompt.
 @pause";
-                File.WriteAllText(p, bat);
+                File.WriteAllText(batchPath, bat);
                 Log.LogMessage(MessageImportance.High, 
                     $"[Batch File] Updated Install_{ProductName}.bat for labeled mpk ({file})");
                 return true;
             }
 
+	        Log.LogError("No ML install batch file at path: {0}", batchPath);
             return false;
         }
     }

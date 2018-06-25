@@ -78,6 +78,7 @@
     <Compile Include="Unreal\UnrealAppLocator.cs" />
     <Compile Include="Tasks\UnrealBuild.cs" />
     <Compile Include="Unreal\MLBatchUpdate.cs" />
+    <Compile Include="Unreal\UnrealConfig.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="build.msbuild">
