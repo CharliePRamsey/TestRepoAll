@@ -109,7 +109,7 @@ namespace SG.MSBuild
         private string GetArguments()
         {
             return string.Format(
-                "-c {0} -u {1} -p {2} changes -m1 //{3}/{4}/... #have",
+                "-c {0} -u {1} -p {2} changes -m1 //{3}/{4}/ #have",
                     _info.Workspace,
                     _info.Username,
                     _info.Host,

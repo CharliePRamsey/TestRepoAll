@@ -17,6 +17,8 @@ namespace SG.MSBuild.Tasks
     {
         [Required] public string UnrealProjectPath { get; set; }
 
+        [Required] public string Product { get; set; }
+
         public string BuildType
         {
             get => _buildType.ToString();
@@ -72,17 +74,14 @@ namespace SG.MSBuild.Tasks
             {
                 if (SetupEditorForCompilation(engineFolder, uprojectFile))
                 {
-                    if (EngineCodeBuildProcess(uprojectDirectory.FullName, uprojectFile.Name))
+                    if (_buildType == UnrealBuildType.Code)
                     {
-                        if (_buildType == UnrealBuildType.Code)
-                        {
-                            return true;
-                        }   
+                        return true;
                     }
-                    else
-                    {
-                        return false;
-                    }
+                }
+                else
+                {
+                    return false;
                 }
             }
 
@@ -103,6 +102,21 @@ namespace SG.MSBuild.Tasks
             string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
             string ubtExe = Path.Combine(engineFolder, PathBuildTool);
 
+            // Generate Project Files
+            string buildToolArgs = GetBuildToolArgs(uprojectFile.FullName);
+            using (var buildToolProcess = new LoggedProcess(ubtExe, buildToolArgs)
+            {
+                OutputHandler = OnProcessOutput,
+                ErrorHandler = OnProcessError
+            })
+            {
+                if (!buildToolProcess.Start())
+                {
+                    Log.LogError("Failed project file generation");
+                    return false;
+                }
+            }
+
             // Engine Build
             string editorArgs = GetEditorBuildArgs(uprojectFile.FullName);
             using (var editorBuild = new LoggedProcess(ubtExe, editorArgs)
@@ -117,26 +131,13 @@ namespace SG.MSBuild.Tasks
                 }
             }
 
-            string buildToolArgs = GetBuildToolArgs(uprojectFile.FullName);
-            using (var buildToolProcess = new LoggedProcess(ubtExe, buildToolArgs)
-            {
-                OutputHandler = OnProcessOutput,
-                ErrorHandler = OnProcessError
-            })
-            {
-                if (!buildToolProcess.Start())
-                {
-                    Log.LogError("Failed first generation");
-                    return false;
-                }
-            }
-
             return true;
         }
+
         private bool EngineCodeBuildProcess(string engineFolder, string uprojectName)
         {
             string sln = Path.Combine(engineFolder, Path.GetFileNameWithoutExtension(uprojectName) + ".sln");
-            string slnArgs = $"\"{sln}\" /t:build /p:Platform=Win64;verbosity=diagnostic";
+            string slnArgs = $"\"{sln}\" /t:build /p:Platform=Win64 /p:Configuration={Config};verbosity=diagnostic";
             using (var msbuildProcess = new LoggedProcess("msbuild", slnArgs)
             {
                 OutputHandler = OnProcessOutput,
@@ -171,8 +172,7 @@ namespace SG.MSBuild.Tasks
 
         private string GetEditorBuildArgs(string projectPath)
         {
-            string projectName = Path.GetFileNameWithoutExtension(projectPath);
-            return $"{projectName} {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE";
+            return $"{Product} {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE";
         }
 
         private string GetUATArgs(string projectPath)
