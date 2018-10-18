@@ -6,7 +6,6 @@
 // Created: 03/07/2018 4:43 PM
 // ------------------------------------------------------------------------------
 
-using System;
 using System.IO;
 using System.Linq;
 using Microsoft.Build.Framework;
@@ -34,9 +33,9 @@ namespace SG.MSBuild.Unreal
         public override bool Execute()
         {
 	        Config = UnrealConfig.TranslateConfigForUnreal(Config);
-	        if (UnrealConfig.IsShippingConfig(Config))
+	        if (!UnrealConfig.IsDevelopmentConfig(Config))
 	        {
-		        ProductName = $"{ProductName}-Lumin-Shipping";
+		        ProductName = $"{ProductName}-Lumin-{Config}";
 	        }
 			
             string file = $"{ProductName}.mpk";

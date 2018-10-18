@@ -6,49 +6,133 @@
 //-----------------------------------------------------------------
 using System;
 using System.IO;
+using System.Linq;
 using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
 {
     public class CleanBuilds : Microsoft.Build.Utilities.Task
     {
-        [Required]
-        public int DaysToKeepBuilds { get; set; }
+        public int KeepAllBuilds { get; set; } = 2;
+
+        public int KeepOneBuildPerDay { get; set; } = 7;
+
+        public int KeepOneBuildPerWeek { get; set; } = 30;
 
         [Required]
         public string DestinationDirectory { get; set; }
 
+        private int _count = 0;
+
         public override bool Execute()
         {
-            CleanOldBuilds();
+            if (IsTaskValid())
+            {
+                _count = 0;
+                CleanOldBuilds();
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool IsTaskValid()
+        {
+            if (KeepAllBuilds <= 0)
+            {
+                Log.LogError("KeepAllBuilds filter must be an int larger than 0");
+                return false;
+            }
+
+            if (KeepOneBuildPerDay <= KeepAllBuilds)
+            {
+                Log.LogError($"KeepOneBuildPerDay filter must be an int larger than KeepAllBuilds ({KeepAllBuilds})");
+                return false;
+            }
+
+            if (KeepOneBuildPerWeek <= KeepOneBuildPerDay)
+            {
+                Log.LogError($"KeepOneBuildPerWeek filter must be an int larger than KeepOneBuildPerDay ({KeepOneBuildPerDay})");
+                return false;
+            }
+
             return true;
         }
 
         private void CleanOldBuilds()
         {
-            if (IsTaskInvalid())
-            {
-                Log.LogMessage(
-                    "[Clean Build] Skipped. DaysToKeepBuilds must be > 0 and DestinationDirectory must be declared and exist on the filesystem." +
-                    "\nDaysToKeepBuilds: {0}" +
-                    "\nDestinationDirectory: {1}", DaysToKeepBuilds, DestinationDirectory);
-                return;
-            }
-
             var destInfo = new DirectoryInfo(DestinationDirectory);
-            int count = 0;
-            foreach (var subDir in destInfo.GetDirectories())
+            int lastDayChecked = -1;
+            int lastMonthChecked = -1;
+            bool foundDaily = false;
+
+            foreach (DirectoryInfo subDir in destInfo.GetDirectories().OrderBy(d => d.CreationTime))
             {
                 try
                 {
-                    TimeSpan elapsedTime = DateTime.Now - subDir.CreationTime;
-                    if (elapsedTime.TotalDays > DaysToKeepBuilds)
+                    DateTime createdOn = subDir.CreationTime;
+                    int currentDay = createdOn.DayOfYear;
+                    if (lastDayChecked < 0)
+                        lastDayChecked = currentDay;
+
+                    int currentMonth = createdOn.Month;
+
+                    TimeSpan elapsedTime = DateTime.Now - createdOn;
+                    double elapsedDays = elapsedTime.TotalDays;
+
+                    if (elapsedDays <= KeepAllBuilds)
                     {
-                        DirUtil.ClearReadonlyFlags(subDir);
-                        subDir.Delete(true);
-                        Log.LogMessage("[Clean Build] Cleaning: {0}", subDir.FullName);
-                        count++;
+                        continue;
                     }
+
+                    if (elapsedDays <= KeepOneBuildPerDay)
+                    {
+                        if (lastDayChecked == currentDay)
+                        {
+                            if (foundDaily)
+                            {
+                                DeleteSubdir(subDir);
+                            }
+                            else
+                            {
+                                foundDaily = true;
+                            }
+                        }
+                        else
+                        {
+                            foundDaily = false;
+                        }
+
+                        lastDayChecked = currentDay;
+                    }
+                    else if (elapsedDays <= KeepOneBuildPerWeek)
+                    {
+                        int sinceLast = Math.Abs(currentDay - lastDayChecked);
+                        if (sinceLast < 7)
+                        {
+                            DeleteSubdir(subDir);
+                        }
+                        else
+                        {
+                            lastDayChecked = currentDay;
+                        }
+                    }
+                    else if (elapsedDays > KeepOneBuildPerWeek)
+                    {
+                        if (lastMonthChecked < 0)
+                        {
+                            lastMonthChecked = currentMonth;
+                        }
+                        else
+                        {
+                            if (currentMonth == lastMonthChecked)
+                            {
+                                DeleteSubdir(subDir);
+                            }
+                        }
+                    }
+                    
+                    lastMonthChecked = currentMonth;
                 }
                 catch (Exception ex)
                 {
@@ -56,15 +140,24 @@ namespace SG.MSBuild.Tasks
                 }
             }
 
-            if (count == 0)
+            if (_count == 0)
                 Log.LogMessage("[Clean Build] No builds to clean.");
         }
 
-        private bool IsTaskInvalid()
+        private void DeleteSubdir(DirectoryInfo subDir, string msg="")
         {
-            return DaysToKeepBuilds < 0
-                || string.IsNullOrEmpty(DestinationDirectory)
-                || !Directory.Exists(DestinationDirectory);
+            DirUtil.ClearReadonlyFlags(subDir);
+            subDir.Delete(true);
+            if (string.IsNullOrEmpty(msg))
+            {
+                Log.LogMessage("[Clean Build] Cleaning: {0}", subDir.FullName);
+            }
+            else
+            {
+                Log.LogMessage("[Clean Build] Cleaning: {0}, Reason: {1}", subDir.FullName, msg);
+            }
+            
+            _count++;
         }
     }
 }
