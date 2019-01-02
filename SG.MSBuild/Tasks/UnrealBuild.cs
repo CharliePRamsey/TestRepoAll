@@ -19,6 +19,8 @@ namespace SG.MSBuild.Tasks
 
         [Required] public string Product { get; set; }
 
+        public string AdditionalCommandLineOptions { get; set; }
+
         public string BuildType
         {
             get => _buildType.ToString();
@@ -179,7 +181,8 @@ namespace SG.MSBuild.Tasks
         {
             string fullOutputPath = Path.GetFullPath(OutputPath);
             Log.LogMessage(MessageImportance.High, fullOutputPath);
-            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompileeditor -cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output";
+            return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompileeditor " +
+                   $"-cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output {AdditionalCommandLineOptions}";
         }
 
         private string GetUnrealExePath(string version)
