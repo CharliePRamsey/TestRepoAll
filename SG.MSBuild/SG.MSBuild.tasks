@@ -13,4 +13,5 @@
   <UsingTask TaskName="IniEdit" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="TodaysDate" AssemblyFile="SG.MSBuild.dll" />
   <UsingTask TaskName="ZipFolder" AssemblyFile="SG.MSBuild.dll" />
+  <UsingTask TaskName="UnrealLightBake" AssemblyFile="SG.MSBuild.dll" />
 </Project>

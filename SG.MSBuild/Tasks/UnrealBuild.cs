@@ -182,7 +182,7 @@ namespace SG.MSBuild.Tasks
             string fullOutputPath = Path.GetFullPath(OutputPath);
             Log.LogMessage(MessageImportance.High, fullOutputPath);
             return $"BuildCookRun -project=\"{projectPath}\" -noP4 -targetplatform={Platform} -clientconfig={Config} -nocompile -nocompileeditor " +
-                   $"-cook -stage -pak -archive -archivedirectory=\"{fullOutputPath}\" -package -SkipCookingEditorContent -prereqs -nodebuginfo -build -utf8output {AdditionalCommandLineOptions}";
+                   $"-cook -stage -archive -archivedirectory=\"{fullOutputPath}\" -package -prereqs -nodebuginfo -build -utf8output {AdditionalCommandLineOptions}";
         }
 
         private string GetUnrealExePath(string version)

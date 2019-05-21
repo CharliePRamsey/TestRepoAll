@@ -65,6 +65,7 @@
     <Compile Include="Tasks\EngineTask.cs" />
     <Compile Include="Tasks\LabelBuild.cs" />
     <Compile Include="Tasks\PackIpa.cs" />
+    <Compile Include="Tasks\UnrealLightBake.cs" />
     <Compile Include="Tasks\ZipFolder.cs" />
     <Compile Include="Unreal\UnrealBuildType.cs" />
     <Compile Include="Tasks\Xcodearchive.cs" />

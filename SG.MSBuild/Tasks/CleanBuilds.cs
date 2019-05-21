@@ -22,6 +22,8 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string DestinationDirectory { get; set; }
 
+        public string WhitelistTag { get; set; }
+
         private int _count = 0;
 
         public override bool Execute()
@@ -65,11 +67,18 @@ namespace SG.MSBuild.Tasks
             int lastDayChecked = -1;
             int lastMonthChecked = -1;
             bool foundDaily = false;
+            
 
             foreach (DirectoryInfo subDir in destInfo.GetDirectories().OrderBy(d => d.CreationTime))
             {
                 try
                 {
+                    if (subDir.Name.Contains(WhitelistTag.Trim()))
+                    {
+                        Log.LogMessage($"[Clean Build] Whitelist, clean skipped: {subDir.Name}");
+                        continue;
+                    }
+                    
                     DateTime createdOn = subDir.CreationTime;
                     int currentDay = createdOn.DayOfYear;
                     if (lastDayChecked < 0)
