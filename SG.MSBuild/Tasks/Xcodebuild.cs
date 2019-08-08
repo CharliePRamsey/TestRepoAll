@@ -21,6 +21,10 @@ namespace SG.MSBuild.Tasks
 
         public string Profile { get; set; }
 
+        public string AdditionalArguments { get; set; }
+
+        public string WorkspaceName { get; set; }
+
         public override bool Execute()
         {
             if (!Platform.IsApple())
@@ -37,6 +41,10 @@ namespace SG.MSBuild.Tasks
                 arguments.AppendFormat("CODE_SIGN_IDENTITY=\"{0}\" ", CodeSignIdentity);
             if (!string.IsNullOrEmpty(Profile))
                 arguments.AppendFormat("PROVISIONING_PROFILE={0}  ", Profile);
+            if(!string.IsNullOrEmpty(WorkspaceName))
+                arguments.AppendFormat(" -workspace \"{0}\"", Path.Combine(Path.GetFullPath(XcodeFolder), WorkspaceName + ".xcworkspace"));
+            if (!string.IsNullOrEmpty(AdditionalArguments))
+                arguments.AppendFormat(" {0}",AdditionalArguments);
             if (arguments.Length > 0)
                 arguments.Append("CODE_SIGN_RESOURCE_RULES_PATH=\"\\$(SDKROOT)/ResourceRules.plist\"");
             Log.LogMessage("[Xcodebuild] Arguments:'{0}'", arguments.ToString());

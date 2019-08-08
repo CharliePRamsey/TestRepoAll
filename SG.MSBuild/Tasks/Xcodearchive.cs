@@ -30,6 +30,9 @@ namespace SG.MSBuild.Tasks
 
         public string Profile { get; set; }
 
+        public string AdditionalArguments { get; set; }
+        public string WorkspaceName { get; set; }
+
         public override bool Execute()
         {
             if (!Platform.IsApple())
@@ -41,10 +44,14 @@ namespace SG.MSBuild.Tasks
             StringBuilder arguments = new StringBuilder("archive -scheme Unity-iPhone");
             arguments.AppendFormat(" -archivePath \"{0}\"", Path.Combine(Path.GetFullPath(ArchiveDir), ArchiveName+".xcarchive"));
             arguments.AppendFormat(" -configuration {0}", XcodeConfig);
+            if (!string.IsNullOrEmpty(WorkspaceName))
+                arguments.AppendFormat(" -workspace \"{0}\"", Path.Combine(Path.GetFullPath(XcodeFolder), WorkspaceName + ".xcworkspace"));
             if (!string.IsNullOrEmpty(CodeSignIdentity))
                 arguments.AppendFormat(" CODE_SIGN_IDENTITY=\"{0}\"", CodeSignIdentity);
             if (!string.IsNullOrEmpty(Profile))
                 arguments.AppendFormat(" PROVISIONING_PROFILE={0}", Profile);
+            if (!string.IsNullOrEmpty(AdditionalArguments))
+                arguments.AppendFormat(" {0}", AdditionalArguments);
             arguments.AppendFormat(" -allowProvisioningUpdates");
 
             Log.LogMessage("[Xcodearchive] Archiving Xcode project with arguments:'{0}'", arguments.ToString());
