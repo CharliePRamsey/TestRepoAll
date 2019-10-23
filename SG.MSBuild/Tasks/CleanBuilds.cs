@@ -24,6 +24,8 @@ namespace SG.MSBuild.Tasks
 
         public string WhitelistTag { get; set; }
 
+        public bool AggressiveClean { get; set; } = false;
+
         private int _count = 0;
 
         public override bool Execute()
@@ -67,13 +69,17 @@ namespace SG.MSBuild.Tasks
             int lastDayChecked = -1;
             int lastMonthChecked = -1;
             bool foundDaily = false;
-            
+
+            if (string.IsNullOrEmpty(WhitelistTag))
+            {
+                Log.LogWarning($"[Clean Build] Whitelist tag is null/empty");
+            }
 
             foreach (DirectoryInfo subDir in destInfo.GetDirectories().OrderBy(d => d.CreationTime))
             {
                 try
                 {
-                    if (subDir.Name.Contains(WhitelistTag.Trim()))
+                    if (!string.IsNullOrEmpty(WhitelistTag) && subDir.Name.Contains(WhitelistTag.Trim()))
                     {
                         Log.LogMessage($"[Clean Build] Whitelist, clean skipped: {subDir.Name}");
                         continue;
@@ -88,9 +94,16 @@ namespace SG.MSBuild.Tasks
 
                     TimeSpan elapsedTime = DateTime.Now - createdOn;
                     double elapsedDays = elapsedTime.TotalDays;
-
+                    Log.LogMessage(MessageImportance.Low, $"[Clean Build] Elapsed Days for '{subDir.Name}': {elapsedDays}");
                     if (elapsedDays <= KeepAllBuilds)
                     {
+                        Log.LogMessage(MessageImportance.Low, "\t Keep: All days filter");
+                        continue;
+                    }
+
+                    if(AggressiveClean)
+                    {
+                        DeleteSubdir(subDir, $"Aggressive clean, removing build older than ${KeepAllBuilds} day(s)");
                         continue;
                     }
 
@@ -100,10 +113,11 @@ namespace SG.MSBuild.Tasks
                         {
                             if (foundDaily)
                             {
-                                DeleteSubdir(subDir);
+                                DeleteSubdir(subDir, "One per day");
                             }
                             else
                             {
+                                Log.LogMessage(MessageImportance.Low, "\t Keep: One per day");
                                 foundDaily = true;
                             }
                         }
@@ -119,10 +133,11 @@ namespace SG.MSBuild.Tasks
                         int sinceLast = Math.Abs(currentDay - lastDayChecked);
                         if (sinceLast < 7)
                         {
-                            DeleteSubdir(subDir);
+                            DeleteSubdir(subDir, "One per week");
                         }
                         else
                         {
+                            Log.LogMessage(MessageImportance.Low, "\t Keep: One per week");
                             lastDayChecked = currentDay;
                         }
                     }
@@ -130,13 +145,14 @@ namespace SG.MSBuild.Tasks
                     {
                         if (lastMonthChecked < 0)
                         {
+                            Log.LogMessage(MessageImportance.Low, "\t Keep: One per month");
                             lastMonthChecked = currentMonth;
                         }
                         else
                         {
                             if (currentMonth == lastMonthChecked)
                             {
-                                DeleteSubdir(subDir);
+                                DeleteSubdir(subDir, "One per month");
                             }
                         }
                     }
@@ -145,7 +161,7 @@ namespace SG.MSBuild.Tasks
                 }
                 catch (Exception ex)
                 {
-                    Log.LogWarning("[Clean Build] Exception: {0}", ex.Message);
+                    Log.LogWarning("[Clean Build] Exception: {0}\n{1}", ex.Message, ex.StackTrace);
                 }
             }
 
