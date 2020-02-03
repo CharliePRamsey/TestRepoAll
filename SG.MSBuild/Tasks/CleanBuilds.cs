@@ -48,6 +48,11 @@ namespace SG.MSBuild.Tasks
                 return false;
             }
 
+            if (AggressiveClean)
+            {
+                return true;
+            }
+
             if (KeepOneBuildPerDay <= KeepAllBuilds)
             {
                 Log.LogError($"KeepOneBuildPerDay filter must be an int larger than KeepAllBuilds ({KeepAllBuilds})");
