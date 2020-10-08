@@ -22,6 +22,8 @@ namespace SG.MSBuild.Tasks
         [Required]
         public string OutputZip { get; set; }
 
+        public bool IncludeBaseDirectory { get; set; }
+
         public override bool Execute()
         {
             if (Path.GetExtension(OutputZip) != ".zip")
@@ -37,7 +39,7 @@ namespace SG.MSBuild.Tasks
                 }
 
                 Log.LogMessage($"[ZipFolder] {SourceDir} -> {OutputZip}");   
-                ZipFile.CreateFromDirectory(SourceDir, OutputZip, CompressionLevel.Fastest, false);
+                ZipFile.CreateFromDirectory(SourceDir, OutputZip, CompressionLevel.Fastest, IncludeBaseDirectory);
                 return true;
             }
             catch (IOException ioe)

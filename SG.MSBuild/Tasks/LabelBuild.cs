@@ -6,10 +6,9 @@
 //-----------------------------------------------------------------
 
 using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.IO;
-
+using System.Linq;
 using Microsoft.Build.Framework;
 
 namespace SG.MSBuild.Tasks
@@ -44,6 +43,8 @@ namespace SG.MSBuild.Tasks
 
         public bool IncludeDate { get; set; }
 
+        public string Descriptor { get; set; }
+
         [Output]
         public string Label { get; set; }
 
@@ -62,8 +63,8 @@ namespace SG.MSBuild.Tasks
 
             // This keeps our revision readable if we don't use major/minor
             string vSeparator = versionParts.Count > 1 ? "v" : "";
-            AddVersionInformationToOutputs("{0}{1}{2}",
-                todayString, vSeparator, versionPart);
+            AddVersionInformationToOutputs("{0}{1}{2}{4}",
+                todayString, vSeparator, versionPart, Descriptor);
 
             return true;
         }
