@@ -8,6 +8,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using antfx;
 using Microsoft.Build.Framework;
 using SG.MSBuild.Unity;
 
@@ -22,17 +23,17 @@ namespace SG.MSBuild.Tasks
         public string RequiredVersion { get; set; }
 
         [Required]
-        public string UnityProjectPath { get; set; }
-
-        [Required]
         public string Platform { get; set; }
-
-        [Required]
+        
         public string Method { get; set; }
+
+        public string UnityProjectPath { get; set; }
 
         public string OutputDirectory { get; set; }
 
         public string Args { get; set; }
+
+        public bool Freestyle { get; set; }
 
         public string Config { get; set; }
 
@@ -46,52 +47,73 @@ namespace SG.MSBuild.Tasks
 
         public override bool Execute()
         {
+            if (string.IsNullOrEmpty(UnityProjectPath))
+            {
+                UnityProjectPath = Environment.CurrentDirectory;
+            }
+
             if (!UnityProject.IsProject(UnityProjectPath))
             {
                 Log.LogError("[UnityBuild] '{0}' path is not a Unity project", UnityProjectPath);
                 return false;
             }
 
-            using (var unityProcess = new Process())
+            var unityProcess = new Process();
+            unityProcess.StartInfo = new ProcessStartInfo
             {
-                unityProcess.StartInfo = new ProcessStartInfo
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                FileName = GetUnityPath(),
+                Arguments = GetArgs()
+            };
+
+            try
+            {
+                unityProcess.OutputDataReceived += (sender, args) =>
                 {
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    FileName = GetUnityPath(),
-                    Arguments = GetArgs()
+                    if (!string.IsNullOrEmpty(args.Data))
+                        Log.LogMessage(MessageImportance.High, "{0}", args.Data);
+                };
+                unityProcess.ErrorDataReceived += (sender, args) =>
+                {
+                    if (!string.IsNullOrEmpty(args.Data))
+                        Log.LogWarning(args.Data);
                 };
 
-                try
+                if (!MSBuild.Platform.IsApple())
                 {
-                    unityProcess.OutputDataReceived += (sender, args) =>
+                    FileInfo file = new FileInfo(UnityProjectPath);
+                    string pathToLog = Path.Combine(file.FullName, "buildLog.txt");
+                    File.WriteAllText(pathToLog, "");
+                    var monitor = new LogFileMonitor(pathToLog);
+                    monitor.OnLine += (sender, args) =>
                     {
-                        if (!string.IsNullOrEmpty(args.Data))
-                            Log.LogMessage(MessageImportance.High, "{0}", args.Data);
+                        Log.LogMessage(MessageImportance.Normal, args.Line.Trim());
+                        if (args.Line.Trim().Contains("Build complete"))
+                        {
+                            Log.LogMessage(MessageImportance.High, "Detected build complete, stopping process");
+                            unityProcess.Close();
+                        }
                     };
-                    unityProcess.ErrorDataReceived += (sender, args) =>
-                    {
-                        if (!string.IsNullOrEmpty(args.Data))
-                            Log.LogWarning(args.Data);
-                    };
-
-                    Log.LogMessage(MessageImportance.High, "[UnityBuild] Build the Unity player...");
-                    unityProcess.Start();
-                    unityProcess.BeginOutputReadLine();
-                    unityProcess.BeginErrorReadLine();
-                    unityProcess.WaitForExit();
-
-                    return (unityProcess.ExitCode == 0);
+                    monitor.Start();
                 }
-                catch (Exception ex)
-                {
-                    Log.LogError("Exception while building, check the logs");
-                    Log.LogError(ex.Message);
-                    Log.LogError(ex.StackTrace);
-                    return false;
-                }
+
+                Log.LogMessage(MessageImportance.High, "[UnityBuild] Build the Unity player...");
+                unityProcess.Start();
+                unityProcess.BeginOutputReadLine();
+                unityProcess.BeginErrorReadLine();
+                unityProcess.WaitForExit();
+
+                return (unityProcess.ExitCode == 0);
+            }
+            catch (Exception ex)
+            {
+                Log.LogError("Exception while building, check the logs");
+                Log.LogError(ex.Message);
+                Log.LogError(ex.StackTrace);
+                return false;
             }
         }
 
@@ -99,6 +121,12 @@ namespace SG.MSBuild.Tasks
         {
             var projectInfo = new FileInfo(UnityProjectPath);
             Log.LogMessage("Getting Args");
+            Log.LogMessage($"Project at: {projectInfo.FullName}");
+            if (Freestyle)
+            {
+                return string.Format($"-projectPath \"{projectInfo.FullName}\" -logFile \"buildLog.txt\" {Args}");
+            }
+
             string outputArg = !string.IsNullOrEmpty(OutputDirectory)
                 ? "-outputDir " + OutputDirectory : "";
 
@@ -143,7 +171,15 @@ namespace SG.MSBuild.Tasks
             }
 
             Log.LogMessage("Find Unity: " + RequiredVersion);
+
+            Log.LogMessage("Searching the Hub: " + UnityAppLocator.DefaultHubPath);
             string path;
+            if (UnityAppLocator.TrySearchUnityHub(RequiredVersion, out path))
+            {
+                Log.LogMessage("Hub Installed Version: " + path);
+                return path;
+            }
+
             if (UnityAppLocator.TryFindVersion(RequiredVersion, out path))
             {
                 Log.LogMessage("Unity Path: " + path);

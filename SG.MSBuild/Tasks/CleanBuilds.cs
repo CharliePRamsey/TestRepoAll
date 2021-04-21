@@ -38,10 +38,13 @@ namespace SG.MSBuild.Tasks
         /// </summary>
         public string Mode { get; set; } = "folders";
 
-        public string WhitelistTag { get; set; }
+        /// <summary>
+        /// Include this tag in the name to skip deleting that build file or folder
+        /// </summary>
+        public string KeepTag { get; set; }
 
         /// <summary>
-        /// If true, only builds meeting the WhitelistTag or KeepAllBuilds requirements will be kept.
+        /// If true, only builds meeting the KeepTag or KeepAllBuilds requirements will be kept.
         /// </summary>
         public bool AggressiveClean { get; set; } = false;
 
@@ -162,9 +165,9 @@ namespace SG.MSBuild.Tasks
                 Preview ? "--Preview--" : "",
                 KeepOneBuildPerWeek);
 
-            if (string.IsNullOrEmpty(WhitelistTag))
+            if (string.IsNullOrEmpty(KeepTag))
             {
-                Log.LogMessage("[CleanBuilds] {0} Whitelist tag is null/empty",
+                Log.LogMessage("[CleanBuilds] {0} KeepTag tag is null/empty",
                     Preview ? "--Preview--" : "");
             }
             
@@ -197,12 +200,12 @@ namespace SG.MSBuild.Tasks
                 try
                 {
                     // skip items with the whitelist tag in their names
-                    if (!string.IsNullOrEmpty(WhitelistTag) && fsInfo.Name.Contains(WhitelistTag.Trim()))
+                    if (!string.IsNullOrEmpty(KeepTag) && fsInfo.Name.Contains(KeepTag.Trim()))
                     {
-                        Log.LogMessage("[CleanBuilds] {0} Keeping {1} as it contains whitelist tag '{2}'",
+                        Log.LogMessage("[CleanBuilds] {0} Keeping {1} as it contains keep tag '{2}'",
                             Preview ? "--Preview--" : "",
                             fsInfo.Name,
-                            WhitelistTag);
+                            KeepTag);
                         continue;
                     }
 

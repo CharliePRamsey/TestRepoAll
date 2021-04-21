@@ -17,6 +17,77 @@ using System.Xml;
 
 namespace SG.MSBuild.Unity
 {
+    public struct EngineVersion
+    {
+        public int Major { get; }
+        public int Minor { get; }
+        public int Build { get; }
+        public string Patch { get; }
+
+        public EngineVersion(Int32 major, Int32 minor, Int32 build, string patch)
+        {
+            Major = major;
+            Minor = minor;
+            Build = build;
+            Patch = patch;
+        }
+
+        public bool EqualTo(FileVersionInfo fileInfo)
+        {
+            Console.WriteLine($"checking version: Maj {fileInfo.FileMajorPart} Min {fileInfo.FileMinorPart} Bui {fileInfo.FileBuildPart} Pat {fileInfo.FilePrivatePart}");
+            if (string.IsNullOrWhiteSpace(Patch))
+            {
+                Console.WriteLine("No patch");
+                if (fileInfo.FileMajorPart == Major &&
+                    fileInfo.FileMinorPart == Minor &&
+                    fileInfo.FileBuildPart == Build)
+                {
+                    return true;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Yes patch");
+                if (fileInfo.FileMajorPart == Major &&
+                    fileInfo.FileMinorPart == Minor &&
+                    fileInfo.FileBuildPart == Build &&
+                    fileInfo.FilePrivatePart == Convert.ToInt32(Patch))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static EngineVersion FromString(string version)
+        {
+            Match values = Regex.Match(version, @"(\d*)\.(\d*)\.(\d*)\.?(.*)");
+            if (!values.Success)
+                throw new InvalidVersionFormat(version);
+
+            // Index 0 will be the entire captured string, so start at 4 instead.
+            var major = Convert.ToInt32(values.Groups[1].Value);
+            var minor = Convert.ToInt32(values.Groups[2].Value);
+            var build = Convert.ToInt32(values.Groups[3].Value);
+
+            // The remainder of the version string. 
+            // This will either be a source control revision number (on Windows) 
+            // or a letter followed by a patch number (OSX)
+            var patch = values.Groups[4].Value;
+
+            var result = new EngineVersion(major, minor, build, patch);
+            Console.WriteLine("Parsed: " + result);
+            return result;
+        }
+
+        public override string ToString()
+        {
+            string p = string.IsNullOrEmpty(Patch) ? "" : " " + Patch;
+            return $"Version: {Major}.{Minor}.{Build}{p}";
+        }
+    }
+
     /// <summary>
     /// Helper object for locating Unity installations.
     /// </summary>
@@ -34,6 +105,21 @@ namespace SG.MSBuild.Unity
                 }
 
                 return @"Unity.exe";
+            }
+        }
+
+        public static string DefaultHubPath
+        {
+            get
+            {
+                PlatformID os = Environment.OSVersion.Platform;
+
+                if (os == PlatformID.MacOSX || os == PlatformID.Unix)
+                {
+                    return @"Unity.app/Contents/MacOS/Unity";
+                }
+
+                return @"C:\Program Files\Unity\Hub\Editor";
             }
         }
 
@@ -57,6 +143,28 @@ namespace SG.MSBuild.Unity
                 {
                     SearchWindows(programDir, installDirs);
                 }
+            }
+
+            return installDirs.ToArray();
+        }
+
+        /// <summary>
+        /// Returns a list of every Unity executable currently installed.
+        /// </summary>
+        /// <returns>
+        /// And array of file paths to 'Unity.exe'. The array will be empty if nothing
+        /// is found.
+        /// </returns>
+        public static string[] FindExecutables(string inDirectory)
+        {
+            var installDirs = new List<string>();
+            if(Platform.IsApple())
+            {
+                SearchOsx(inDirectory, installDirs);
+            }
+            else
+            {
+                SearchWindows(inDirectory, installDirs);
             }
 
             return installDirs.ToArray();
@@ -290,6 +398,32 @@ namespace SG.MSBuild.Unity
                 }
             }
 
+            return false;
+        }
+
+        public static bool TrySearchUnityHub(string versionString, out string path, string hubPath="")
+        {
+            if (Platform.IsApple())
+            {
+                throw new NotImplementedException("Apple hub searches are not currently supported");
+            }
+
+            string hubToSearch = !string.IsNullOrEmpty(hubPath) ? hubPath : DefaultHubPath;
+            foreach (DirectoryInfo engineDir in new DirectoryInfo(hubToSearch).EnumerateDirectories())
+            {
+                if (engineDir.Name == versionString)
+                {
+                    DirectoryInfo editorDir = new DirectoryInfo(Path.Combine(engineDir.FullName, "Editor"));
+                    foreach (FileInfo file in editorDir.EnumerateFiles("Unity.exe"))
+                    {
+                        path = file.FullName;
+                        return true;
+                        
+                    }
+                }
+            }
+
+            path = "";
             return false;
         }
 

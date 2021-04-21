@@ -63,7 +63,7 @@ namespace SG.MSBuild.Tasks
 
             // This keeps our revision readable if we don't use major/minor
             string vSeparator = versionParts.Count > 1 ? "v" : "";
-            AddVersionInformationToOutputs("{0}{1}{2}{4}",
+            AddVersionInformationToOutputs("{0}{1}{2}{3}",
                 todayString, vSeparator, versionPart, Descriptor);
 
             return true;
@@ -111,14 +111,19 @@ namespace SG.MSBuild.Tasks
         private void AddVersionInformationToOutputs(string label, params object[] args)
         {
             var dir = new DirectoryInfo(SourceDir);
+
             foreach (FileInfo f in dir.GetFiles().Where(CanLabel))
             {
                 string versionString = string.Format(label, args);
+                Log.LogMessage("here!", MessageImportance.High);
+
                 string newName = string.Format("{0}{1}{2}{3}",
                         f.Name.Replace(f.Extension, string.Empty),
                         versionString.Length > 0 ? "_" : "",
                         versionString,
                         f.Extension);
+
+                newName = newName.Replace(" ", "");
 
                 if(f.DirectoryName != null)
                     newName = Path.Combine(f.DirectoryName, newName);
