@@ -101,7 +101,7 @@ namespace SG.MSBuild.Tasks
 
         private bool SetupEditorForCompilation(string engineFolder, FileInfo uprojectFile)
         {
-            string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool.exe";
+            string PathBuildTool = @"Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.exe";
             string ubtExe = Path.Combine(engineFolder, PathBuildTool);
 
             // Generate Project Files
@@ -174,7 +174,7 @@ namespace SG.MSBuild.Tasks
 
         private string GetEditorBuildArgs(string projectPath)
         {
-            return $"{Product} {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE";
+            return $"{Product} {Config} Win64 -project=\"{projectPath}\" -editorrecompile -NoHotReloadFromIDE {AdditionalCommandLineOptions}";
         }
 
         private string GetUATArgs(string projectPath)
