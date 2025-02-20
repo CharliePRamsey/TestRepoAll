@@ -10,8 +10,7 @@ namespace SG.MSBuild.Unreal
 {
     public enum UnrealBuildType
     {
-        PackageOnly,
-        Code,
-        FullBuild
+        Build,
+        RunUAT
     }
 }
