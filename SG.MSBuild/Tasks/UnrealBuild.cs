@@ -148,7 +148,7 @@ namespace SG.MSBuild.Tasks
             return $"-ScriptsForProject=\"{projectPath}\" Turnkey -command=VerifySdk " +
                    $"-platform={Platform} -UpdateIfNeeded -project=\"{projectPath}\" BuildCookRun -nop4 -utf8output " +
                    $"-cook -project=\"{projectPath}\" -target={Product} -unrealexe={cmdExePath} -platform={Platform} " +
-                   "-installed -stage -archive -package -build -iostore -compressed -prereqs" +
+                   "-installed -stage -archive -package -build -iostore -compressed -prereqs " +
                    $"-archivedirectory=\"{fullOutputPath}\" -clientconfig={Config} {AdditionalCommandLineOptions}";
         }
 
