@@ -151,24 +151,32 @@ namespace SG.MSBuild.Tasks
                 KeepAllBuilds,
                 KeepAllBuilds > 1 ? "s" : "");
 
-            Log.LogMessage("[CleanBuilds] {0} Keeping one build per day for builds created in the last {1}-{2} days.",
-                Preview ? "--Preview--" : "",
-                KeepAllBuilds + 1,
-                KeepOneBuildPerDay);
-
-            Log.LogMessage("[CleanBuilds] {0} Keeping one build per week for builds created in the last {1}-{2} days.",
-                Preview ? "--Preview--" : "",
-                KeepOneBuildPerDay + 1,
-                KeepOneBuildPerWeek);
-
-            Log.LogMessage("[CleanBuilds] {0} Keeping one build per month for builds created more than {1} days ago.",
-                Preview ? "--Preview--" : "",
-                KeepOneBuildPerWeek);
-
-            if (string.IsNullOrEmpty(KeepTag))
+            if (AggressiveClean)
             {
-                Log.LogMessage("[CleanBuilds] {0} KeepTag tag is null/empty",
+                Log.LogMessage("[CleanBuilds] {0} All additional builds will be removed due to aggressive clean.",
                     Preview ? "--Preview--" : "");
+            }
+            else
+            {
+                Log.LogMessage("[CleanBuilds] {0} Keeping one build per day for builds created in the last {1}-{2} days.",
+                    Preview ? "--Preview--" : "",
+                    KeepAllBuilds + 1,
+                    KeepOneBuildPerDay);
+
+                Log.LogMessage("[CleanBuilds] {0} Keeping one build per week for builds created in the last {1}-{2} days.",
+                    Preview ? "--Preview--" : "",
+                    KeepOneBuildPerDay + 1,
+                    KeepOneBuildPerWeek);
+
+                Log.LogMessage("[CleanBuilds] {0} Keeping one build per month for builds created more than {1} days ago.",
+                    Preview ? "--Preview--" : "",
+                    KeepOneBuildPerWeek);
+
+                if (string.IsNullOrEmpty(KeepTag))
+                {
+                    Log.LogMessage("[CleanBuilds] {0} KeepTag tag is null/empty",
+                        Preview ? "--Preview--" : "");
+                }
             }
             
             // loop over file and folders, oldest first
